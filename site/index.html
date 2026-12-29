@@ -15,63 +15,178 @@
 <a href="#try" class="skip">Skip to the example</a>
 <header>
   <nav aria-label="Main">
-    <a class="brand" href="./"><img src="mark.svg" alt="" width="36" height="36">MoveLint</a>
+    <a class="brand" href="./"><img src="mark.svg" alt="" width="40" height="40">MoveLint</a>
     <a href="#install">Run locally</a>
-    <a class="source" href="https://github.com/jayantkjais/movelint"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m7 6-6 6 6 6m10 0 6-6-6-6M14 3l-4 18"/></svg>GitHub</a>
+    <a class="source" href="https://github.com/jayantkjais/movelint">GitHub <span aria-hidden="true">↗</span></a>
   </nav>
 </header>
 <main>
   <section class="intro" aria-labelledby="headline">
-    <h1 id="headline">What gets <em>left behind?</em></h1>
-    <p>When a file moves, its reviewers, CI checks and instructions can stay behind. Test a new path before you run <code>git mv</code>.</p>
+    <div>
+      <h1 id="headline">Who reviews<br> a moved file?</h1>
+      <p>Try a Git rename. See which code owners, CI workflows and instructions still apply the next time someone edits the file.</p>
+    </div>
+    <div class="interactive">
+      <button type="button" class="diagram" id="lift" aria-controls="try" aria-describedby="lift-hint">
+        <svg class="machine" viewBox="0 0 620 276" aria-hidden="true" fill="none" stroke-linejoin="round">
+  <title>A gantry carrying refund.ts from one filing cabinet to the other</title>
+  <defs>
+    <pattern id="hatching" width="9" height="7" patternUnits="userSpaceOnUse"><path stroke="#152c2e" stroke-width="1.2" d="M0 7l7-7m2 7 7-7M-9 7l7-7"/></pattern>
+    <pattern id="hazard" width="20" height="14" patternUnits="userSpaceOnUse"><path fill="#263532" d="M-6 14 4 0h10L4 14zm20 0L24 0h10L24 14z"/></pattern>
+    <pattern id="rivets" width="18" height="16" patternUnits="userSpaceOnUse"><circle fill="#314441" cx="7" cy="8" r="1.6"/></pattern>
+    <g id="tray" stroke="#18322f" stroke-width="2.2">
+      <path d="M13 2H145l14 13v57H13z" fill="#637f7b"/>
+      <path d="M0 17 13 2h132l14 15" fill="#d4dfcf"/>
+      <path d="M6 18 16 9h123l10 9" fill="#304943"/>
+      <path d="M0 18h159v58H0z" fill="#9db6aa"/>
+      <path d="M4 19h151v5H4z" stroke="none" fill="#dce5cd"/>
+      <path d="M11 30h137v35H11z" fill="#789791"/>
+      <path d="M15 34h129v31H15z" stroke="none" fill="#8ba79c"/>
+      <rect x="48" y="36" width="63" height="20" rx="2" fill="#344d49"/>
+      <rect x="52" y="36" width="55" height="14" rx="1" fill="#fff9df"/>
+      <path d="M54 43h34m4 0h9M1 69h157M19 76v6h17v-6m87 0v6h17v-6"/>
+      <path fill="#18322f" stroke="none" d="M18 76h19v6H18zm104 0h19v6h-19z"/>
+      <circle cx="23" cy="46" r="2" fill="#304943"/>
+      <circle cx="137" cy="46" r="2" fill="#304943"/>
+    </g>
+    <g id="post" stroke="#203634" stroke-width="2">
+      <path d="M22 51h17v200H22z" fill="#607c73"/>
+      <path d="M28 51h11v200H28z" fill="#b6c8b9"/>
+      <path d="M31 86v115" stroke-width="1"/>
+      <path d="M16 53h54L37 86H16z" fill="#e6a935"/>
+      <path d="M27 61h23L27 78z" fill="#314441"/>
+      <path d="M15 246v-22h29v22m-35 9v-9h40v9z" fill="#afbcae"/>
+      <path d="M6 255h47" stroke-width="4"/>
+      <path d="M23 240v-10m7 10v-10m7 10v-10" stroke-width="1.6"/>
+    </g>
+    <g id="folder" stroke="#18322f" stroke-width="2.4">
+      <path fill="#df9c2d" d="M0 55V7q0-6 6-6h28l8 9h64q5 0 5 5v40Z"/>
+      <path fill="#fff9df" d="M7 12h79l14 12v35H7Z"/>
+      <path fill="#e8ecde" d="M13 16h88v39H13Z"/>
+      <path fill="#ffcb57" d="M-3 23h117l-7 45H4Z"/>
+      <path stroke="#ffe6a0" d="M-1 26h113"/>
+      <path fill="#e6a032" stroke="none" d="M69 66 105 33l-4 33z"/>
+    </g>
+  </defs>
+  <g transform="translate(0 30)" opacity=".34" stroke="currentColor">
+    <path d="M31 224h550m-546 7h516" stroke-width="1"/>
+    <path d="M28 214H8m599 0h-18M230 224v-17h12m110 17v-17h12" stroke-width="1.6"/>
+  </g>
+  <g class="rack" stroke="#1e3332" stroke-width="2">
+    <use href="#post"/><use href="#post" transform="translate(620) scale(-1 1)"/>
+    <path d="M10 31H610v24H10z" fill="#f8bb40"/>
+    <path d="M10 31h600v5H10z" fill="#ffda78" stroke="none"/>
+    <path d="M17 37h586v12H17z" fill="url(#rivets)" stroke="none"/>
+    <path d="M6 26h608v6H6zm0 29h608v5H6z" fill="#536b60"/>
+    <path d="M19 61h582v5H19z" fill="url(#hatching)" stroke="none"/>
+    <path d="M10 24V12h155m-144 0v14m38-14v14m38-14v14m38-14v14m30-14v14"/>
+    <path d="M500 26v-9h91v9M515 17v9m30-9v9m30-9v9"/>
+    <path d="M37 78v26h10v127M583 78v26h-10v127" stroke-width="1.4"/>
+  </g>
+  <g class="status-lamps" fill="#27433d" stroke="#203633" stroke-width="1.8">
+    <path d="M548 23V6h42v17z" fill="#d4dfcf"/>
+    <circle data-lamp="owners" cx="557" cy="14.5" r="4.5"/>
+    <circle data-lamp="workflows" cx="569" cy="14.5" r="4.5"/>
+    <circle data-lamp="instructions" cx="581" cy="14.5" r="4.5"/>
+  </g>
+  <path d="M199 188H418" stroke="currentColor" opacity=".37" stroke-width="1.6" stroke-dasharray="6 6"/>
+  <path d="m382 183 7 5-7 5" stroke="currentColor" stroke-width="1.8" opacity=".64"/>
+  <g transform="translate(0 30)">
+  <use href="#folder" x="80" y="107"/><use href="#folder" x="86" y="98"/>
+  <path d="M439 155v-27h110v28" fill="#354d46" stroke="#1c3630" stroke-dasharray="5 3" stroke-width="1.7"/>
+  </g>
+  <g class="carrier" stroke="#152e2c" stroke-width="2.4">
+    <path d="M268 23h84v39h-84z" fill="#658579"/>
+    <rect x="259" y="14" width="102" height="42" rx="5" fill="#ffbe46"/>
+    <path d="M263 19h94" stroke="#ffdf7e"/>
+    <path d="M266 38h88v12h-88z" stroke-width="1.5" fill="url(#hazard)"/>
+    <circle cx="272" cy="27" r="4" fill="#527269"/>
+    <circle cx="348" cy="27" r="4" fill="#527269"/>
+    <path d="M290 26h40m-40 5h40" stroke-width="1.6"/>
+    <path class="cable" d="M294 61v34m32-34v34"/>
+    <g class="load">
+      <path d="M283 93h54v12h-54z" fill="#ffbe46"/>
+      <path class="sling" d="M296 105l-40 24m68-24 40 24" stroke-width="2.2"/>
+      <path d="M246 129h129v57H246z" fill="#64766c"/>
+      <path d="M244 126h29l7-8h30l6 8h56v58H244z" fill="#f1b13a"/>
+      <path d="M252 121h89l17 14v34H252z" fill="#fff5d6"/>
+      <path d="M341 121v14h17" fill="#f7d67f"/>
+      <path d="M242 137h136l-7 50H249z" fill="#ffc74c"/>
+      <path d="M246 141h128" stroke="#ffe390" stroke-width="2"/>
+      <path d="M248 181h124l-1 5H249z" fill="#d28d26" stroke="none"/>
+      <text x="310" y="167" font-size="16" font-weight="670" text-anchor="middle" font-family="Jet,monospace" stroke="none" fill="#1d2e2a">refund.ts</text>
+    </g>
+  </g>
+  <g transform="translate(0 30)">
+  <use href="#tray" x="59" y="143"/><use href="#tray" x="402" y="143"/>
+  <path stroke="currentColor" d="M5 226H615M382 235h160m-496 0h138" stroke-width="2"/>
+  </g>
+</svg>
+        <span class="action"><span id="lift-label">Try the fix</span><span aria-hidden="true"> ↗</span></span>
+      </button>
+      <span id="lift-hint" class="sr">Toggle the example policy fix and preview its effect on refund.ts.</span>
+    </div>
   </section>
+
   <section class="workspace" id="try" aria-label="Interactive rename example">
     <div class="inspector">
-      <div class="caption"><span class="locator"></span>Sample repository</div>
-      <label for="destination">Move <code>refund.ts</code> to…</label>
-      <div class="diagram" aria-hidden="true">
-        <svg viewBox="0 0 374 114" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
-          <defs>
-            <pattern id="dots" width="14" height="14" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r=".95" stroke="none" fill="#fff" opacity=".35"/></pattern>
-          </defs>
-          <path stroke="none" d="M0 0h374v114H0z" fill="url(#dots)"/>
-          <g stroke-width="2.6">
-            <path fill="#273bcc" d="M34 73V34q0-5 5-5h20l8 9h30q5 0 5 5v30q0 6-6 6H40q-6 0-6-6Z"/>
-            <path fill="#7289ff" d="M31 49h74l-6 26q-1 5-6 5H43q-5 0-6-5Z"/>
-            <path class="connection" stroke="#c8ff93" stroke-dasharray="5 8" d="M111 61h35c24 0 18-24 39-24h24c22 0 17 24 37 24h17"/>
-            <path stroke="#c8ff93" d="m255 54 8 7-8 7"/>
-            <path fill="#273bcc" d="M274 73V34q0-5 5-5h20l8 9h30q5 0 5 5v30q0 6-6 6h-56q-6 0-6-6Z"/>
-            <g class="file" stroke="#1b2975">
-              <path d="M169 32h26l11 11v36h-37z" fill="#c8ff93"/>
-              <path d="M195 33v11h10m-28 12h20m-20 7h14"/>
-            </g>
-            <path fill="#7289ff" d="M271 49h74l-6 26q-1 5-6 5h-50q-5 0-6-5Z"/>
-          </g>
-        </svg>
-      </div>
+      <h2>Preview a rename</h2>
       <p class="pathline"><span>From</span><code id="original">services/payments/refund.ts</code></p>
-      <div class="text-field"><span aria-hidden="true">To</span><textarea id="destination" rows="1" maxlength="240" autocomplete="off" spellcheck="false" autocapitalize="off" aria-describedby="hint">packages/refunds/refund.ts</textarea></div>
-      <span id="hint">Edit the path or try a destination</span>
+      <div class="text-field">
+        <label for="destination">To</label>
+        <textarea id="destination" rows="1" maxlength="240" autocomplete="off" spellcheck="false" autocapitalize="off" aria-describedby="hint">packages/refunds/refund.ts</textarea>
+      </div>
+      <p id="hint">Edit the path or try a destination in this sample repository.</p>
       <div id="samples" role="group" aria-label="Sample destinations"></div>
       <div class="repair">
-        <label><input id="fix" type="checkbox" role="switch"><span>Include the policy fix</span></label>
-        <p id="repair-hint">Extend the payment rules to <code>packages/refunds/</code> and bring its guide along.</p>
+        <label><input id="fix" type="checkbox" role="switch"><span>Apply the sample fix</span></label>
+        <p id="repair-hint">Include <code>packages/refunds/</code> in the payment rules and move the directory guide with the file.</p>
       </div>
+      <a href="#result" id="jump" aria-label="Jump to results">See results ↓</a>
     </div>
-    <div class="results">
-      <p class="caption">After the move</p>
-      <h2 id="status" aria-live="polite" aria-atomic="true"></h2>
+
+    <div class="results" id="result" tabindex="-1">
+      <div class="toolbar">
+        <h2 id="status" aria-live="polite" aria-atomic="true">Checking rules…</h2>
+        <button type="button" id="save" disabled>Save report <span aria-hidden="true">↓</span></button>
+      </div>
       <div id="rows"></div>
       <p id="explanation"></p>
-      <details id="rules"><summary>Inspect the sample rules</summary><div id="rule-files"></div></details>
-      <noscript>Enable JavaScript to run the example, or use the local command below.</noscript>
+      <p id="save-message" role="status"></p>
+      <noscript>Enable JavaScript to edit the example, or run MoveLint locally.</noscript>
     </div>
+    <details id="rules">
+      <summary>Inspect or edit the sample rules</summary>
+      <div class="editor">
+        <p>Change the rules for the destination. The sample fix adds its entries after yours. Edits stay in this tab.</p>
+        <div class="edit-columns">
+          <div>
+            <label for="owners">.github/CODEOWNERS</label>
+            <textarea id="owners" rows="5" maxlength="4096" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="owners-hint"></textarea>
+            <span id="owners-hint">One rule per line. The last matching entry wins.</span>
+          </div>
+          <div>
+            <label for="paths">payments.yml · pull_request paths</label>
+            <textarea id="paths" rows="5" maxlength="4096" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="paths-hint"></textarea>
+            <span id="paths-hint">One pattern per line. Prefix an exclusion with <code>!</code>.</span>
+          </div>
+        </div>
+        <div class="completion">
+          <button id="reset" type="button">Restore defaults</button>
+          <span id="warning" role="status"></span>
+        </div>
+        <details class="final-rules">
+          <summary>View all rules after the move</summary>
+          <div id="rule-files"></div>
+        </details>
+      </div>
+    </details>
   </section>
   <section id="install" aria-labelledby="local">
     <div>
-      <h2 id="local">Check your own move</h2>
-      <p>Use Git and Node.js 22 or later. From the MoveLint source folder, install the locked dependencies and point the CLI at your checkout. It reads Git objects locally.</p>
-      <p><a href="https://github.com/jayantkjais/movelint/blob/main/docs/usage.md">Read the matching rules and limits ↗</a></p>
+      <h2 id="local">Check a real rename</h2>
+      <p>For Git and Node.js 22 or later. Point the last command at your repository to check staged renames. MoveLint reads the Git index locally.</p>
+      <p><a href="https://github.com/jayantkjais/movelint/blob/main/docs/usage.md">Matching rules and limits ↗</a></p>
     </div>
     <div class="shell">
       <div><span>Local terminal</span><button id="copy" type="button">Copy</button></div>
@@ -84,6 +199,7 @@ node bin/movelint.mjs staged --repo ../your-repo --explain</pre>
   </section>
 </main>
 <footer>
+  <a href="movelint-demo.html" download>Download offline demo</a>
   <span>MoveLint by <a href="https://github.com/jayantkjais">Jayant Jaiswal</a></span>
   <a href="https://github.com/jayantkjais/movelint/issues">Report a mismatch ↗</a>
 </footer>

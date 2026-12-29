@@ -1,38 +1,66 @@
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright-core';
 
-const browser=await chromium.launch({
-  channel:process.env.CHROME_BIN?undefined:'chrome',
-  executablePath:process.env.CHROME_BIN||undefined,
-  headless:true,
+const browser = await chromium.launch({
+  channel: process.env.CHROME_BIN ? undefined : 'chrome',
+  executablePath: process.env.CHROME_BIN || undefined,
+  headless: true,
 });
 try {
-  for(const [width,height,colorScheme] of [[320,568,'dark'],[1280,800,'light']]){
-    const page=await browser.newPage({viewport:{width,height},colorScheme,hasTouch:width===320,reducedMotion:'reduce'});
-    const errors=[];
-    page.on('pageerror',error=>errors.push(error.message));
+  for (const [width, height, colorScheme] of [
+    [320, 568, 'dark'],
+    [1280, 800, 'light'],
+  ]) {
+    const page = await browser.newPage({
+      viewport: { width, height },
+      colorScheme,
+      hasTouch: width === 320,
+      reducedMotion: 'reduce',
+    });
+    const errors = [];
+    page.on('pageerror', (error) => errors.push(error.message));
     page.setDefaultTimeout(5000);
-    await page.goto(new URL('../.pages/index.html',import.meta.url).href);
-    const status=page.locator('#status');
-    assert.equal(await status.textContent(),'3 rules lost');
-    if(width===320)await page.locator('label:has(#fix)').tap();
-    else{
+    await page.goto(new URL('../.pages/index.html', import.meta.url).href);
+    const status = page.locator('#status');
+    assert.equal(await status.textContent(), '3 rules lost');
+    if (width === 320) await page.locator('label:has(#fix)').tap();
+    else {
       await page.locator('#fix').focus();
       await page.keyboard.press('Space');
     }
-    assert.equal(await status.textContent(),'No coverage lost');
-    await page.getByRole('button',{name:'Tests folder'}).click();
-    assert.equal(await status.textContent(),'1 rule lost');
+    assert.equal(await status.textContent(), 'No coverage lost');
+    await page.getByRole('button', { name: 'Tests folder' }).click();
+    assert.equal(await status.textContent(), '1 rule lost');
     await page.locator('#destination').fill('../outside');
-    assert.equal(await status.textContent(),'Check the path');
-    await page.locator('#destination').fill('deep/folder/'.repeat(12)+'refund.ts');
-    assert.ok(await page.locator('#destination').evaluate(el=>el.scrollHeight<=el.clientHeight+1));
-    await page.locator('#rules summary').click();
-    assert.match(await page.locator('#rule-files').innerText(),/AGENTS.md/);
-    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
-    assert.deepEqual(errors,[]);
+    assert.equal(await status.textContent(), 'Check the path');
+    await page.locator('#destination').fill('deep/folder/'.repeat(12) + 'refund.ts');
+    assert.ok(
+      await page.locator('#destination').evaluate((el) => el.scrollHeight <= el.clientHeight + 1)
+    );
+    await page.locator('#rules > summary').click();
+    await page.locator('.final-rules summary').click();
+    assert.match(await page.locator('#rule-files').innerText(), /AGENTS.md/);
+    await page.getByRole('button', { name: 'New package' }).click();
+    await page.locator('#fix').uncheck();
+    await page.locator('#owners').fill('/packages/refunds/ @payments');
+    assert.equal(await status.innerText(), '2 rules lost');
+    await page.locator('#paths').fill('packages/refunds/**');
+    assert.equal(await status.innerText(), '1 rule lost');
+    await page.locator('#paths').fill('!packages/**');
+    assert.equal(await status.innerText(), 'Check the rules');
+    await page.locator('#reset').click();
+    assert.equal(await status.innerText(), '3 rules lost');
+    await page.locator('#lift').press('Enter');
+    assert.equal(await status.innerText(), 'No coverage lost');
+    assert.equal(await page.locator('[data-kept]').count(), 3);
+    assert.equal(
+      await page.locator('#lift').evaluate((el) => el.getAnimations({ subtree: true }).length),
+      0
+    );
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    assert.deepEqual(errors, []);
     await page.close();
   }
-}finally{
+} finally {
   await browser.close();
 }

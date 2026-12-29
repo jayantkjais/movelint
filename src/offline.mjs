@@ -9,25 +9,42 @@ const code = value=>'<code>'+escape(value)+'</code>';
 const items = list=>list.length ? list.map(code).join('<br>') : '<span>None</span>';
 
 const style = `
-:root{color-scheme:light dark;--bg:#f2f4f9;--panel:white;--fg:#172342;--sub:#4a5975;--line:#dbe1ef;--blue:#3046de;--warn:#9a3412;--good:#156342}
-@media(prefers-color-scheme:dark){:root{--bg:#0d1422;--panel:#182236;--fg:#f0f4ff;--sub:#b6c3dd;--line:#3f506f;--blue:#a9bdff;--warn:#ffb19b;--good:#95ebc8}}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 system-ui,sans-serif}
-main{margin:auto;max-width:960px;padding:clamp(16px,4vw,54px) 4vw}
-h1,h2,h3,p{margin:.35em 0}h1{font-size:clamp(2rem,5vw,3rem);letter-spacing:-.04em;line-height:1.08}
+:root{color-scheme:light dark;--bg:#fbfaf4;--fg:#1a312e;--sub:#516460;--line:#bfcbc3;--accent:#0a6759;--warn:#9e351c;--good:#0a6549;--surface:#edf2eb}
+@media(prefers-color-scheme:dark){
+:root{--bg:#132321;--fg:#f6f3df;--sub:#bad0c7;--line:#435e59;--accent:#8be2c4;--warn:#ffb499;--good:#93e5bb;--surface:#1d3531}}
+*{box-sizing:border-box}
+body{margin:0;color:var(--fg);background:var(--bg);font:1rem/1.5 system-ui,sans-serif}
+main{margin:auto;max-width:1024px;padding:clamp(16px,4vw,56px);overflow-wrap:anywhere}
+h1,h2,h3,p{margin:.35em 0}h1{font-size:clamp(1.85rem,4vw,2.8rem);letter-spacing:-.035em;line-height:1.12;margin:1.5rem 0 .5rem}
 h2{font-size:1.12rem;line-height:1.4}h3{font-size:1rem;margin-top:1.3rem}
-a,header strong{color:var(--blue);text-underline-offset:.2em}
-header strong{display:block;margin-bottom:1rem;font-size:1.3rem}header{margin-bottom:2rem}
-header p,span{color:var(--sub)}a{margin-right:1em;display:inline-block;padding:.3rem 0}
-article,aside{margin:1rem 0;padding:clamp(16px,3vw,28px);border-radius:14px;background:var(--panel);border:1px solid var(--line)}
+a{color:var(--accent);text-underline-offset:.2em}
+a:focus-visible,summary:focus-visible{outline:2px solid currentColor;outline-offset:3px}
+header strong{display:flex;align-items:center;gap:.5rem;font-size:1.28rem;letter-spacing:-.035em;border-bottom:1px solid var(--line);padding-bottom:.95rem}
+header svg{width:2rem;height:2rem}
+header p,span{color:var(--sub)}a{margin-right:1em;display:inline-block;padding:.6rem 0}
+article,aside{padding:1.25rem 0;border-top:2px solid var(--fg);margin-top:1.5rem}
+section{scroll-margin-top:1rem}
 table{border-collapse:collapse;table-layout:fixed;width:100%;margin:1rem 0;text-align:left}
-th,td{vertical-align:top;padding:.72rem .35rem;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
-th:first-child{width:23%}code{font:500 .91em/1.45 ui-monospace,monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+th,td{vertical-align:top;padding:.8rem .6rem;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+th{font-size:.9375rem;font-weight:650}
+thead{background:var(--surface)}
+th:first-child{width:20%}code{font:500 .91em/1.52 ui-monospace,Menlo,monospace;white-space:pre-wrap;overflow-wrap:anywhere}
 .loss,.review,aside h2{color:var(--warn)}.ok{color:var(--good)}
 ul{margin:.5rem 0;padding-inline-start:1.35em}li{margin:.35em 0;overflow-wrap:anywhere}
-summary{cursor:pointer;color:var(--blue);font-weight:600;padding:.4em 0}
+summary{cursor:pointer;color:var(--accent);font-weight:600;padding:.6rem 0;width:fit-content}
 details p{margin:.45em 0;font-size:.93rem}
-@media(max-width:520px){table{font-size:.82rem}td,th{padding-inline:.18rem}th:first-child{width:27%}}
-@media print{body{background:white;color:black}main{padding:0}article{break-inside:avoid;box-shadow:none}nav{display:none}}
+@media(max-width:600px){
+ thead{position:absolute;overflow:hidden;clip-path:inset(50%);width:1px;height:1px}
+ tbody,tbody tr,tbody td,tbody th,tbody th:first-child{display:block;width:100%}
+ tbody th{padding:.55rem .45rem;border:none;background:var(--surface)}
+ td{font-size:.89rem;padding:.6rem .2rem;display:block;border:none}
+ td::before{display:block;font-weight:650;font-size:.85rem;color:var(--sub);margin-bottom:3px}
+ td:nth-child(2)::before{content:'Before'}td:nth-child(3)::before{content:'After'}
+ td:last-child{padding-bottom:1.1rem}
+}
+@media print{body{background:white;color:black}main{padding:0}article,tr{break-inside:avoid}nav{display:none}
+ :root{color-scheme:light;--sub:#333;--warn:#7d2017;--good:#145445;--accent:#044a3f;--fg:#000;--line:#999}
+}
 `;
 
 const labels={owners:'Owners',workflows:'Workflows',instructions:'Guides'};
@@ -71,7 +88,7 @@ export function offline(report,summary) {
     '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; base-uri \'none\'; form-action \'none\'">'+
     '<meta name="viewport" content="width=device-width,initial-scale=1">'+
     '<title>MoveLint — Rename review</title><style>'+style+'</style></head><body><main>'+
-    '<header><strong>MoveLint</strong><h1>Rename review</h1><p>'+escape(summary)+'</p>'+version+
+    '<header><strong><svg viewBox="0 0 72 68" aria-hidden="true"><path d="M8 52V13l28 24 25-25m-19 0h19v19" fill="none" stroke="currentColor" stroke-width="8" stroke-linejoin="round"/><path d="M47 42h20v20H47z" fill="#edaa21" stroke="currentColor" stroke-width="3"/><circle cx="8" cy="53" r="7" fill="#edaa21" stroke="currentColor" stroke-width="3"/></svg>MoveLint</strong><h1>Rename review</h1><p>'+escape(summary)+'</p>'+version+
     '<p>What would match a future edit to each file? The current pull request uses the base branch for code owners.</p>'+
     (index?'<nav aria-label="Results">'+index+'</nav>':'')+'</header>'+
     (alerts.length?'<aside><h2>Review these warnings</h2><ul>'+alerts.join('')+'</ul></aside>':'')+

@@ -1,37 +1,41 @@
 <p align="center">
-  <a href="#try-the-move"><img src="docs/brand/route.svg" alt="MoveLint" width="340"></a>
+  <a href="#try-a-rename"><img src="docs/brand/route.svg" alt="MoveLint" width="324"></a>
 </p>
 <p align="center">
-  <strong>Which rules stop applying when you move a file?</strong><br>
-  Compare CODEOWNERS, GitHub Actions path filters and AGENTS.md instructions across Git renames.
+  <strong>Will the right team still review this file after you move it?</strong><br>
+  Follow CODEOWNERS, GitHub Actions path filters and AGENTS.md through a Git rename.
 </p>
 <p align="center">
-  <a href="#try-the-move">Try a rename</a> &nbsp;·&nbsp;
-  <a href="#check-your-repository">CLI</a> &nbsp;·&nbsp;
-  <a href="#github-action">GitHub Action</a> &nbsp;·&nbsp;
-  <a href="docs/usage.md">Matching rules</a> &nbsp;·&nbsp;
-  <a href="https://github.com/jayantkjais/movelint/releases">Releases</a>
-</p>
-<p align="center">
-  <a href="https://github.com/jayantkjais/movelint/actions/workflows/tests.yml"><img src="https://github.com/jayantkjais/movelint/actions/workflows/tests.yml/badge.svg" alt="Tests"></a>
-  <a href="package.json"><img alt="Node.js 22 or newer" src="https://img.shields.io/badge/Node.js-22%2B-3145cf"></a>
-  <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-225b49"></a>
+  <a href="https://github.com/jayantkjais/movelint/releases/download/v0.1.0/movelint-demo.html">Download the demo</a> ·
+  <a href="#check-your-repository">CLI</a> ·
+  <a href="#github-action">GitHub Action</a> ·
+  <a href="docs/usage.md">Matching rules</a> ·
+  <a href="https://github.com/jayantkjais/movelint/actions/workflows/tests.yml">Tests</a> ·
+  <a href="LICENSE">MIT</a>
 </p>
 
-A team moves `refund.ts` into a new package. The file is identical. The next time someone edits it, GitHub requests a different reviewer, the payments workflow misses the change, and the package has no local instructions for coding agents.
-
-MoveLint reads both Git snapshots and shows which rules changed. It can also preview a destination before you move the file.
-
 <p align="center">
-  <a href="#try-the-move"><picture>
+  <a href="#try-a-rename"><picture>
+    <source media="(max-width: 510px) and (prefers-color-scheme: dark)" srcset="docs/brand/example-phone-dark.png">
+    <source media="(max-width: 510px)" srcset="docs/brand/example-phone-light.png">
     <source media="(prefers-color-scheme: dark)" srcset="docs/brand/example-dark.png">
-    <img src="docs/brand/example-light.png" alt="The refund.ts move loses the payments owner, payment workflow and directory guide. Extending the rules and relocating the guide restores coverage." width="920">
+    <img src="docs/brand/example-light.png" alt="Previewing a move into packages/refunds shows a different reviewer, a missing payments check and a lost directory guide." width="920">
   </picture></a>
 </p>
 
-## Try the move
+## Try a rename
 
-Use Git and Node.js 22 or later. The sample runs without access to your repository.
+Move `refund.ts` into a new package. The code stays the same. On the next edit, GitHub would ask the platform team for review, the payments workflow would miss the file and the local agent guide would no longer apply.
+
+Open [movelint-demo.html](https://github.com/jayantkjais/movelint/releases/download/v0.1.0/movelint-demo.html) in your browser. The example works offline and uses the same matching code as the command line.
+
+1. Choose **Tests folder**. Open **GitHub Actions** to see which exclusion matches.
+2. Return to **New package**. Select the crane or turn on **Apply the sample fix**.
+3. Open **Inspect or edit the sample rules**. Try your own path patterns and save the resulting HTML report.
+
+The browser works on a sample repository. To check real files, use the CLI with Git and Node.js 22 or newer.
+
+### Run the same example in the terminal
 
 ```sh
 git clone https://github.com/jayantkjais/movelint.git
@@ -70,11 +74,11 @@ node bin/movelint.mjs diff main feature/refunds --repo ../shop --format json
 
 Open `review.html` locally to expand the matching rules. The report works offline. Review filenames, owner names and rule patterns before sharing it. Guide contents stay out of the report.
 
-| What to check | How a move can change it | Where to look |
-| --- | --- | --- |
-| Ownership | A general rule replaces a specialist team. | Last matching CODEOWNERS line, including empty overrides |
-| CI | A workflow includes the old path or excludes the new one. | Event name and matching `paths` or `paths-ignore` entry |
-| Instructions | A directory guide disappears, moves or changes. | Parent chain of `AGENTS.md` and `AGENTS.override.md` files |
+| Check | Evidence in the report |
+| --- | --- |
+| CODEOWNERS | The last matching line on each side, including empty overrides |
+| GitHub Actions | Event name and matching `paths` or `paths-ignore` entry |
+| Agent instructions | The directory chain of `AGENTS.md` and `AGENTS.override.md` files |
 
 Exit codes are **0** for no detected loss, **1** for loss, **2** for invalid input or a failed check, and **3** when a person needs to review uncertain results. Inspect the rename count. Git can treat a rewrite as a deletion and a new file.
 
@@ -113,6 +117,6 @@ The checker reads local Git data and parses workflow YAML. It never runs the rep
 
 ## Development
 
-Run `npm ci --ignore-scripts`, then `npm test`. Tests create temporary Git repositories and compare staged and committed moves. `npm run build` builds the interactive example in `.pages/`. Open `.pages/index.html` directly or run `node scripts/smoke.mjs` with Chrome installed.
+Run `npm ci --ignore-scripts`, then `npm test`. Tests create temporary Git repositories and compare staged and committed moves. `npm run build` builds the interactive example in `.pages/`. Open `.pages/movelint-demo.html` for the standalone version, or run `node scripts/smoke.mjs` with Chrome installed. The standalone file embeds the script, fonts and license notices. The hosted version uses the same build.
 
 [Contributing](CONTRIBUTING.md) · [Report a mismatch](https://github.com/jayantkjais/movelint/issues/new) · [MIT license](LICENSE)
