@@ -1,0 +1,45 @@
+name: MoveLint
+description: Review path coverage lost when Git detects a rename between two commits.
+author: Jayant Jaiswal
+branding:
+  icon: git-branch
+  color: blue
+inputs:
+  base:
+    description: Commit before the move. Fetch this revision before calling the action.
+    required: true
+  head:
+    description: Commit after the move, already present in the local checkout.
+    required: true
+  similarity:
+    description: Git rename similarity in percent, from 1 to 100.
+    required: false
+    default: '50'
+  fail-on:
+    description: Fail on loss, review (including warnings), or never. Invalid input always fails.
+    required: false
+    default: loss
+outputs:
+  status:
+    description: One of ok, loss or review.
+    value: ${{ steps.review.outputs.status }}
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@v6
+      with:
+        node-version: '24'
+        package-manager-cache: false
+    - name: Install MoveLint's locked parser
+      shell: bash
+      working-directory: ${{ github.action_path }}
+      run: npm ci --ignore-scripts --omit=dev --no-fund --no-audit
+    - name: Review renamed paths
+      id: review
+      shell: bash
+      env:
+        BASE: ${{ inputs.base }}
+        HEAD_COMMIT: ${{ inputs.head }}
+        SIMILARITY: ${{ inputs.similarity }}
+        FAIL_ON: ${{ inputs.fail-on }}
+      run: node "$GITHUB_ACTION_PATH/src/action.mjs"

@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="label" viewBox="0 0 406 110" width="406" height="110">
+  <title id="label">MoveLint. The path of a file forms the letter M.</title>
+  <style>
+    text{font:750 63px -apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif;letter-spacing:-3px;fill:#152041}
+    @media(prefers-color-scheme:dark){text{fill:#eef1ff}}
+    @media(prefers-reduced-motion:no-preference){
+      .stroke{animation:flow 2.1s ease-in-out both}
+      .end{animation:settle .45s 1.36s ease-out both;transform-origin:97px 26px}
+      @keyframes flow{0%{stroke-dashoffset:148}75%,100%{stroke-dashoffset:0}}
+      @keyframes settle{0%{opacity:0;transform:translate(-6px,6px)}100%{opacity:1;transform:none}}
+    }
+  </style>
+  <rect x="20" y="8" width="94" height="94" rx="24" fill="#3046df"/>
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="10">
+    <path class="stroke" pathLength="148" stroke-dasharray="148" stroke="#fff" d="M39 72V37a4 4 0 0 1 7-3l21 24 28-28"/>
+    <path class="end" stroke="#fff" d="M78 30h17v17"/>
+    <path stroke="#bfff85" d="M95 65v9"/>
+  </g>
+  <circle cx="39" cy="72" r="8" fill="#bfff85"/>
+  <text x="131" y="77">MoveLint</text>
+</svg>

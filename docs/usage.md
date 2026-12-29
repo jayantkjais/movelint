@@ -1,0 +1,69 @@
+# Using MoveLint in a real repository
+
+MoveLint asks what would match a **future edit to the renamed file** after the change lands. GitHub picks owners for the current pull request from the base branch. That makes it possible for a move to receive the expected review and still lose coverage for later edits.
+
+## Commands
+
+Use Node.js 22 or newer and a Git checkout with the required objects. After cloning MoveLint, run `npm ci --omit=dev --ignore-scripts` in its directory. These examples assume the repository being checked is next to that directory.
+
+```sh
+node bin/movelint.mjs preview src/pay.ts app/pay.ts --repo ../shop --explain
+node bin/movelint.mjs staged --repo ../shop --format markdown
+node bin/movelint.mjs diff main feature/refunds --repo ../shop --format html > review.html
+```
+
+| Command | Before | After |
+| --- | --- | --- |
+| `demo` | Bundled payment service | Example move, optionally with `--repaired` |
+| `preview OLD NEW` | `HEAD` or `--ref COMMIT` | Same policies, hypothetical file path |
+| `staged` | `HEAD` | Regular Git index, including staged policy edits |
+| `diff BASE HEAD` | First commit | Second commit |
+
+Paths are case sensitive, relative to the repository root and separated by forward slashes. Quote spaces. For a filename beginning with a dash, put the options first and use `preview -- -old.ts new.ts`. Pass `--repo` to select a checkout. With no `--repo`, Git looks up the root from the working directory. Preview requires a tracked source and a free destination. For policy file moves, stage them so both snapshots include the right policies.
+
+**Two-dot versus three-dot.** The diff compares the two endpoints directly. If the target branch advanced while your branch was open, compare from the common ancestor to isolate the branch.
+
+```sh
+base=$(git -C ../shop merge-base origin/main HEAD)
+node bin/movelint.mjs diff "$base" HEAD --repo ../shop --explain
+```
+
+`--similarity 50` is the default. Git decides which additions and deletions form a rename. A larger number requires more matching content. Rewrites can disappear from the pairs, and two equally plausible matches can be paired differently. A mix of unpaired additions and deletions triggers review. Inspect the raw Git diff before lowering the threshold. Copy detection, untracked files, alternate Git indexes, submodule contents and bare repositories are outside the scope of this release.
+
+## What each check means
+
+### CODEOWNERS
+
+MoveLint selects the first CODEOWNERS file found under `.github/`, at the root, then under `docs/`. A later matching line replaces earlier owners. A pattern by itself can clear the list. Account names use lowercase for comparison. Matching supports common root anchors, directory patterns, escaped spaces, `*`, `**` as a complete segment and `?`. Unsupported syntax produces warnings. The tool does not ask GitHub to validate accounts, repository access, teams or rulesets.
+
+### GitHub Actions
+
+The checker reads workflow files immediately inside `.github/workflows/` for `pull_request`, `pull_request_target` and branch `push` events. It evaluates literal `paths` or `paths-ignore` lists as if the file were the only change. It respects ordered exclusions, reinclusion, character ranges and the Actions meanings of `?` and `+`. A tags-only push trigger is skipped. The workflow path and event identify each check, so a workflow rename can appear as a loss and a gain.
+
+This is a path comparison. Branch restrictions, event activity types, commit messages, other changed files, the 300-file limit, skipped jobs, repository settings and job-level expressions can change what actually runs. A workflow with no path filter covers the path even when its jobs do nothing. Invalid YAML, unsupported patterns and merge keys require manual review.
+
+### Agent instructions
+
+For each directory from the root to the file’s parent, MoveLint looks for a nonempty `AGENTS.override.md`, then `AGENTS.md`. It compares the resulting chains for tools started in those directories. Matching Git blob IDs identify identical instructions at a new path. A guide edited in place is marked for review. A chain over 32 KiB raises an advisory. Personal configuration, custom fallback files, agent-specific discovery and the meaning of the text are beyond this model. Check that the guide is still appropriate at its new location.
+
+## Reading a report
+
+| Exit | Meaning | Next step |
+| --- | --- | --- |
+| 0 | No detected loss, or no Git rename pair | Check that Git found the move you expected. |
+| 1 | One or more previous rules disappeared | Inspect the lost and gained lists. Decide whether to carry the policy over. |
+| 2 | Invalid arguments, unavailable objects or execution failure | Check the paths, revisions, index and local Git installation. |
+| 3 | Incomplete evidence without a definite loss | Resolve warnings and review the affected files. |
+
+Loss takes precedence over review. A new owner or job cannot cancel the loss of another. Run `--explain` with text for ownership lines, workflow decisions and guide chains. Markdown includes the selected ownership rules with this flag and shows up to 50 moves, losses first. HTML is a standalone, script-free report with expandable evidence. JSON contains the complete version 1 report, including warnings, counts, moves, both snapshots and unpaired counts when Git was queried.
+
+MoveLint reads tracked policy blobs locally with Git. It does not run the workflows or interpret instruction text. Reports may contain private filenames, team names, owner email addresses and rule patterns. Review before sharing. Keep reports outside the source tree if they contain private details.
+
+For predictable resource usage, paths are limited to 4,096 characters, patterns to 1,024, rename pairs to 5,000 and selected policy blobs to 32 MiB per snapshot. Large or incomplete repositories may need smaller comparisons. UTF-8 filenames and text policies are required. A non-regular policy file is skipped with a warning. The parser implements a subset of the published rules. Test unusual patterns on GitHub before relying on them.
+
+## References
+
+- [GitHub code owners](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-code-owners)
+- [Workflow path filters](https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax#onpushpull_requestpull_request_targetpathspaths-ignore)
+- [Git rename detection](https://git-scm.com/docs/git-diff#Documentation/git-diff.txt--Mltngt)
+- [How Codex discovers project instructions](https://developers.openai.com/codex/guides/agents-md/)

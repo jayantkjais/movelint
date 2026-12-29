@@ -1,0 +1,59 @@
+name: Tests
+on:
+  push:
+    branches: ['**']
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    name: Node ${{ matrix.node }} on ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest]
+        node: [22, 24, 26]
+        include:
+          - os: windows-latest
+            node: 24
+          - os: macos-latest
+            node: 24
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: ${{ matrix.node }}
+      - run: npm ci --ignore-scripts
+      - run: npm test
+      - run: npm run build
+      - name: Browser interactions
+        if: matrix.os == 'ubuntu-latest' && matrix.node == 24
+        run: node scripts/smoke.mjs
+      - name: Verify installation outside the checkout
+        if: matrix.os == 'ubuntu-latest' && matrix.node == 22
+        run: |
+          archive=$(npm pack --silent --ignore-scripts)
+          mkdir -p "$RUNNER_TEMP/dist-test"
+          npm install --prefix "$RUNNER_TEMP/dist-test" --ignore-scripts "$PWD/$archive"
+          cd "$RUNNER_TEMP/dist-test"
+          node_modules/.bin/movelint demo --repaired
+  action:
+    name: Composite action
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - id: check
+        uses: ./
+        with:
+          base: HEAD
+          head: HEAD
+          fail-on: review
+      - env:
+          RESULT: ${{ steps.check.outputs.status }}
+        run: test "$RESULT" = ok

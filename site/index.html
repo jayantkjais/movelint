@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="description" content="Preview a Git rename and see which CODEOWNERS rules, GitHub Actions path filters and AGENTS.md files stop applying. Compare staged changes or two commits locally.">
+  <title>MoveLint — Check Git renames for lost CODEOWNERS, CI and AGENTS.md rules</title>
+  <link rel="icon" href="mark.svg">
+  <link rel="canonical" href="https://jayantkjais.github.io/movelint/">
+  <link rel="stylesheet" href="style.css">
+  <script defer src="app.js"></script>
+</head>
+<body>
+<a href="#try" class="skip">Skip to the example</a>
+<header>
+  <nav aria-label="Main">
+    <a class="brand" href="./"><img src="mark.svg" alt="" width="36" height="36">MoveLint</a>
+    <a href="#install">Run locally</a>
+    <a class="source" href="https://github.com/jayantkjais/movelint"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m7 6-6 6 6 6m10 0 6-6-6-6M14 3l-4 18"/></svg>GitHub</a>
+  </nav>
+</header>
+<main>
+  <section class="intro" aria-labelledby="headline">
+    <h1 id="headline">What gets <em>left behind?</em></h1>
+    <p>When a file moves, its reviewers, CI checks and instructions can stay behind. Test a new path before you run <code>git mv</code>.</p>
+  </section>
+  <section class="workspace" id="try" aria-label="Interactive rename example">
+    <div class="inspector">
+      <div class="caption"><span class="locator"></span>Sample repository</div>
+      <label for="destination">Move <code>refund.ts</code> to…</label>
+      <div class="diagram" aria-hidden="true">
+        <svg viewBox="0 0 374 114" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+          <defs>
+            <pattern id="dots" width="14" height="14" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r=".95" stroke="none" fill="#fff" opacity=".35"/></pattern>
+          </defs>
+          <path stroke="none" d="M0 0h374v114H0z" fill="url(#dots)"/>
+          <g stroke-width="2.6">
+            <path fill="#273bcc" d="M34 73V34q0-5 5-5h20l8 9h30q5 0 5 5v30q0 6-6 6H40q-6 0-6-6Z"/>
+            <path fill="#7289ff" d="M31 49h74l-6 26q-1 5-6 5H43q-5 0-6-5Z"/>
+            <path class="connection" stroke="#c8ff93" stroke-dasharray="5 8" d="M111 61h35c24 0 18-24 39-24h24c22 0 17 24 37 24h17"/>
+            <path stroke="#c8ff93" d="m255 54 8 7-8 7"/>
+            <path fill="#273bcc" d="M274 73V34q0-5 5-5h20l8 9h30q5 0 5 5v30q0 6-6 6h-56q-6 0-6-6Z"/>
+            <g class="file" stroke="#1b2975">
+              <path d="M169 32h26l11 11v36h-37z" fill="#c8ff93"/>
+              <path d="M195 33v11h10m-28 12h20m-20 7h14"/>
+            </g>
+            <path fill="#7289ff" d="M271 49h74l-6 26q-1 5-6 5h-50q-5 0-6-5Z"/>
+          </g>
+        </svg>
+      </div>
+      <p class="pathline"><span>From</span><code id="original">services/payments/refund.ts</code></p>
+      <div class="text-field"><span aria-hidden="true">To</span><textarea id="destination" rows="1" maxlength="240" autocomplete="off" spellcheck="false" autocapitalize="off" aria-describedby="hint">packages/refunds/refund.ts</textarea></div>
+      <span id="hint">Edit the path or try a destination</span>
+      <div id="samples" role="group" aria-label="Sample destinations"></div>
+      <div class="repair">
+        <label><input id="fix" type="checkbox" role="switch"><span>Include the policy fix</span></label>
+        <p id="repair-hint">Extend the payment rules to <code>packages/refunds/</code> and bring its guide along.</p>
+      </div>
+    </div>
+    <div class="results">
+      <p class="caption">After the move</p>
+      <h2 id="status" aria-live="polite" aria-atomic="true"></h2>
+      <div id="rows"></div>
+      <p id="explanation"></p>
+      <details id="rules"><summary>Inspect the sample rules</summary><div id="rule-files"></div></details>
+      <noscript>Enable JavaScript to run the example, or use the local command below.</noscript>
+    </div>
+  </section>
+  <section id="install" aria-labelledby="local">
+    <div>
+      <h2 id="local">Check your own move</h2>
+      <p>Use Git and Node.js 22 or later. From the MoveLint source folder, install the locked dependencies and point the CLI at your checkout. It reads Git objects locally.</p>
+      <p><a href="https://github.com/jayantkjais/movelint/blob/main/docs/usage.md">Read the matching rules and limits ↗</a></p>
+    </div>
+    <div class="shell">
+      <div><span>Local terminal</span><button id="copy" type="button">Copy</button></div>
+      <pre id="command">git clone https://github.com/jayantkjais/movelint.git
+cd movelint
+npm ci --omit=dev --ignore-scripts
+node bin/movelint.mjs staged --repo ../your-repo --explain</pre>
+      <span id="copy-message" role="status"></span>
+    </div>
+  </section>
+</main>
+<footer>
+  <span>MoveLint by <a href="https://github.com/jayantkjais">Jayant Jaiswal</a></span>
+  <a href="https://github.com/jayantkjais/movelint/issues">Report a mismatch ↗</a>
+</footer>
+</body>
+</html>

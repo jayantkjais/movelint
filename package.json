@@ -1,0 +1,45 @@
+{
+  "name": "movelint",
+  "version": "0.1.0",
+  "description": "Find CODEOWNERS, GitHub Actions path filters and AGENTS.md coverage lost in a Git rename.",
+  "type": "module",
+  "license": "MIT",
+  "author": "Jayant Jaiswal",
+  "repository": "github:jayantkjais/movelint",
+  "homepage": "https://github.com/jayantkjais/movelint#readme",
+  "bugs": "https://github.com/jayantkjais/movelint/issues",
+  "engines": {
+    "node": ">=22"
+  },
+  "bin": {
+    "movelint": "bin/movelint.mjs"
+  },
+  "files": [
+    "bin",
+    "src",
+    "docs/usage.md",
+    "LICENSE"
+  ],
+  "keywords": [
+    "git",
+    "codeowners",
+    "refactoring",
+    "github-actions",
+    "agents-md",
+    "path-filters",
+    "monorepo",
+    "code-review"
+  ],
+  "scripts": {
+    "test": "node --test tests/*.test.mjs",
+    "build": "node scripts/build.mjs",
+    "demo": "node bin/movelint.mjs demo"
+  },
+  "dependencies": {
+    "yaml": "2.9.1"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2",
+    "playwright-core": "1.66.1"
+  }
+}
