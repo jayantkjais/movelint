@@ -2,6 +2,18 @@
 
 MoveLint asks what would match a **future edit to the renamed file** after the change lands. GitHub picks owners for the current pull request from the base branch. That makes it possible for a move to receive the expected review and still lose coverage for later edits.
 
+## Browser preview
+
+Use [the web app](https://jayantkjais.github.io/movelint/) or open the downloaded `movelint-demo.html`. Choose the repository root in a browser with folder selection and Web Worker support. The operating system may call this step an upload. MoveLint keeps the files in this tab and makes no network request to check them. A page refresh or **Clear folder** discards the selection. Reopen the folder after editing it.
+
+- Search for a path by name or enter the exact path. Use the arrow keys and Enter to accept a suggestion. A trailing slash identifies a directory. The destination is a new path, including the filename for a single file.
+- The preview simulates the move in memory. A directory carries its nested instruction files. Matching checks each file individually and preserves guides with identical bytes. Choose a fresh destination. Merging directories, moving a CODEOWNERS or workflow file, and independent policy changes need a staged CLI check.
+- Compare two locations to see which rules each one loses. Counts sum lost rules over all files, so one owner lost on three files counts three times. Select a location to inspect its evidence or download its report. HTML and JSON include every file. Markdown summarizes up to 50 files and 20 warnings.
+- The file picker lists the working folder as presented by the browser. It may omit hidden files and links, or include untracked and ignored files. The checker excludes Git, Mercurial, Subversion, `node_modules`, `.DS_Store` and `._` metadata. It reads filenames and only the policy bodies selected for these paths. Check the inventory and both policy lists in the report.
+- A missing rule is not proof that a file is unprotected. A folder without relevant policies produces a manual review warning. Partial visibility can still affect the result. Use the Git commands below before relying on an actual release.
+
+The browser accepts up to 100,000 entries in the original selection, 128 path components per file, 16 million path characters in total, 500 moved source files, and 1,000 relevant policies totaling up to 8 MiB per destination. A worker runs the check with a 20-second timeout and caps the combined move records per report at four million serialized characters. It refuses oversized comparisons and paths with direction controls. Use the CLI for larger snapshots.
+
 ## Commands
 
 Use Node.js 22 or newer and a Git checkout with the required objects. After cloning MoveLint, run `npm ci --omit=dev --ignore-scripts` in its directory. These examples assume the repository being checked is next to that directory.

@@ -219,3 +219,21 @@ test('Action produces deterministic outputs and enforces the selected gate',asyn
   assert.equal(action({...env,FAIL_ON:'review'}),1);
   assert.match(readFileSync(env.GITHUB_OUTPUT,'utf8'),/status=review/);
 });
+
+test('a clean browser preview and git preview agree on paths, matching evidence and warnings', async t => {
+  const {dir, preview} = fixture(t);
+  const {indexFolder, planMove} = await import('../src/folder.mjs');
+  const {inspectPlan} = await import('../src/local.mjs');
+  const paths = [original, owners, workflow, guide, 'AGENTS.md', 'CODEOWNERS', 'docs/CODEOWNERS'];
+  const files = paths.map(path => {
+    const file = new File([readFileSync(join(dir, path))], path.split('/').at(-1));
+    Object.defineProperty(file, 'webkitRelativePath', {value:'fixture/' + path});
+    return file;
+  });
+  const index = indexFolder(files);
+  for (const to of [target, 'services/payments/受付 file.ts']) {
+    const result = await inspectPlan(planMove(index, original, to));
+    const gitResult = preview(to);
+    for (const key of ['counts','status','warnings','moves']) assert.deepEqual(result[key], gitResult[key]);
+  }
+});

@@ -9,8 +9,19 @@ for (const file of ['index.html', 'style.css']) {
   await copyFile('site/' + file, '.pages/' + file);
 }
 await copyFile('docs/brand/mark.svg', '.pages/mark.svg');
+// A bundled worker keeps YAML parsing cancellable even in the offline edition.
+const worker = await build({
+  entryPoints: ['site/worker.mjs'],
+  bundle: true,
+  write: false,
+  platform: 'browser',
+  format: 'iife',
+  target: 'es2022',
+  minify: true,
+});
 await build({
   entryPoints: ['site/app.mjs'],
+  define: { MOVELINT_WORKER: JSON.stringify(worker.outputFiles[0].text) },
   bundle: true,
   format: 'iife',
   platform: 'browser',
@@ -24,7 +35,9 @@ await writeFile('.pages/.nojekyll', '');
 // Keep the browser entry point identical to the one used for the hosted demo.
 const fonts = ['geist', 'bricolage-grotesque', 'jetbrains-mono'];
 let css = await readFile('site/style.css', 'utf8');
-const licences = [await readFile('LICENSE', 'utf8')];
+const parserLicence = await readFile('node_modules/yaml/LICENSE', 'utf8');
+const licences = [await readFile('LICENSE', 'utf8'), parserLicence];
+await writeFile('.pages/yaml-LICENSE.txt', parserLicence);
 for (const family of fonts) {
   for (const suffix of ['.woff2', '-LICENSE.txt']) {
     const file = family + suffix;
@@ -46,21 +59,21 @@ const policy =
   "default-src 'none'; img-src data:; font-src data:; style-src 'unsafe-inline'; " +
   "script-src 'sha256-" +
   digest +
-  "'; base-uri 'none'; form-action 'none'";
+  "'; worker-src blob:; base-uri 'none'; form-action 'none'";
 const logo =
   'data:image/svg+xml;base64,' + (await readFile('docs/brand/mark.svg')).toString('base64');
 const notices = licences.join('\n\n').replaceAll('&', '&amp;').replaceAll('<', '&lt;');
 const page = (await readFile('site/index.html', 'utf8'))
   .replace(
-    '<meta charset="utf-8">',
-    '<meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="' + policy + '">'
+    /<meta http-equiv="Content-Security-Policy" content="[^"]+">/u,
+    '<meta http-equiv="Content-Security-Policy" content="' + policy + '">'
   )
   .replace('<link rel="stylesheet" href="style.css">', () => '<style>' + css + '</style>')
   .replace('<script defer src="app.js"></script>', '')
   .replace('href="./"', 'href="#try"')
   .replaceAll('"mark.svg"', '"' + logo + '"')
   .replace(
-    '<a href="movelint-demo.html" download>Download offline demo</a>',
+    '<a href="movelint-demo.html" download>Download offline app</a>',
     () =>
       '<details class="licenses"><summary>Licenses</summary><pre>' + notices + '</pre></details>'
   )

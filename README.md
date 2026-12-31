@@ -1,12 +1,13 @@
 <p align="center">
-  <a href="#try-a-rename"><img src="docs/brand/route.svg" alt="MoveLint" width="324"></a>
+  <a href="https://jayantkjais.github.io/movelint/"><img src="docs/brand/route.svg" alt="MoveLint" width="324"></a>
 </p>
 <p align="center">
   <strong>Will the right team still review this file after you move it?</strong><br>
   Follow CODEOWNERS, GitHub Actions path filters and AGENTS.md through a Git rename.
 </p>
 <p align="center">
-  <a href="https://github.com/jayantkjais/movelint/releases/download/v0.1.0/movelint-demo.html">Download the demo</a> ·
+  <a href="https://jayantkjais.github.io/movelint/">Open MoveLint</a> ·
+  <a href="https://github.com/jayantkjais/movelint/releases/download/v0.2.0/movelint-demo.html">Offline app</a> ·
   <a href="#check-your-repository">CLI</a> ·
   <a href="#github-action">GitHub Action</a> ·
   <a href="docs/usage.md">Matching rules</a> ·
@@ -15,7 +16,7 @@
 </p>
 
 <p align="center">
-  <a href="#try-a-rename"><picture>
+  <a href="https://jayantkjais.github.io/movelint/"><picture>
     <source media="(max-width: 510px) and (prefers-color-scheme: dark)" srcset="docs/brand/example-phone-dark.png">
     <source media="(max-width: 510px)" srcset="docs/brand/example-phone-light.png">
     <source media="(prefers-color-scheme: dark)" srcset="docs/brand/example-dark.png">
@@ -23,17 +24,37 @@
   </picture></a>
 </p>
 
+## Compare two destinations
+
+Your team is splitting a service into packages. A new path can silently drop a reviewer, a test workflow or the instructions that govern the next edit. Compare candidate locations before moving a file or directory.
+
+1. [Open MoveLint](https://jayantkjais.github.io/movelint/) and choose the local repository root. Check that the policy list includes the hidden `.github` folder if you use it.
+2. Search for a file or a folder. Enter its proposed path relative to the root.
+3. Open **Compare another destination** to test an alternative. Select either result to see exactly which rules match. A folder review lists files with lost coverage first.
+4. Download the selected report as HTML, JSON or Markdown. Use HTML or JSON for complete results on larger moves.
+
+<p align="center">
+  <a href="https://jayantkjais.github.io/movelint/"><picture>
+    <source media="(max-width: 510px) and (prefers-color-scheme: dark)" srcset="docs/brand/preview-phone-dark.png">
+    <source media="(max-width: 510px)" srcset="docs/brand/preview-phone-light.png">
+    <source media="(prefers-color-scheme: dark)" srcset="docs/brand/preview-dark.png">
+    <img src="docs/brand/preview-light.png" alt="Two destinations for refund.ts. Moving to packages loses a reviewer, one workflow trigger and a guide. Keeping it in the ticket service preserves all three." width="920">
+  </picture></a>
+</p>
+
+The browser indexes names and reads only selected policy files. It makes no edits or uploads. A folder may include untracked files and omit hidden entries. Review the [browser limits](docs/usage.md#browser-preview) and check the actual commit with the CLI.
+
 ## Try a rename
 
 Move `refund.ts` into a new package. The code stays the same. On the next edit, GitHub would ask the platform team for review, the payments workflow would miss the file and the local agent guide would no longer apply.
 
-Open [movelint-demo.html](https://github.com/jayantkjais/movelint/releases/download/v0.1.0/movelint-demo.html) in your browser. The example works offline and uses the same matching code as the command line.
+Open [movelint-demo.html](https://github.com/jayantkjais/movelint/releases/download/v0.2.0/movelint-demo.html) in your browser. The example works offline and uses the same matching code as the command line.
 
 1. Choose **Tests folder**. Open **GitHub Actions** to see which exclusion matches.
 2. Return to **New package**. Select the crane or turn on **Apply the sample fix**.
 3. Open **Inspect or edit the sample rules**. Try your own path patterns and save the resulting HTML report.
 
-The browser works on a sample repository. To check real files, use the CLI with Git and Node.js 22 or newer.
+The offline app also supports your own repository. To inspect staged changes and previous commits, use Git and Node.js 22 or newer.
 
 ### Run the same example in the terminal
 
@@ -100,7 +121,7 @@ jobs:
           ref: ${{ github.event.pull_request.head.sha }}
           fetch-depth: 0
           persist-credentials: false
-      - uses: jayantkjais/movelint@v0.1.0
+      - uses: jayantkjais/movelint@v0.2.0
         with:
           base: ${{ github.event.pull_request.base.sha }}
           head: ${{ github.event.pull_request.head.sha }}
@@ -117,6 +138,6 @@ The checker reads local Git data and parses workflow YAML. It never runs the rep
 
 ## Development
 
-Run `npm ci --ignore-scripts`, then `npm test`. Tests create temporary Git repositories and compare staged and committed moves. `npm run build` builds the interactive example in `.pages/`. Open `.pages/movelint-demo.html` for the standalone version, or run `node scripts/smoke.mjs` with Chrome installed. The standalone file embeds the script, fonts and license notices. The hosted version uses the same build.
+Run `npm ci --ignore-scripts`, then `npm test`. Tests create temporary Git repositories and compare staged and committed moves. `npm run build` builds the app in `.pages/`. Open `.pages/movelint-demo.html` for the standalone version, or run `npm run test:web` with Chrome installed. `npm run previews` recreates the desktop and phone captures from a local fixture. The standalone file embeds the script, fonts and license notices. The hosted version uses the same build.
 
 [Contributing](CONTRIBUTING.md) · [Report a mismatch](https://github.com/jayantkjais/movelint/issues/new) · [MIT license](LICENSE)

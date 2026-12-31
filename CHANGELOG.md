@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.0
+
+- Open a local repository in a browser and preview a single file or an entire directory move.
+- Compare two candidate destinations, inspect individual matches and export the selected report in HTML, JSON or Markdown.
+- Use the same policy selection and parser for the browser, the standalone HTML download and Git.
+- Check for missing policies, source conflicts and oversized comparisons. Cancel a check without changing the working folder.
+
 ## 0.1.0
 
 - Preview a proposed file move, inspect staged renames or compare two committed snapshots.

@@ -1,3 +1,5 @@
+import { download, labels, tag, updateRow } from './display.mjs';
+import { mount } from './project.mjs';
 import { examples, demo, original, sampleRules } from '../src/demo.mjs';
 
 import { format } from '../src/report.mjs';
@@ -14,42 +16,6 @@ const warning = byId('warning');
 const save = byId('save');
 let currentReport;
 const motion = matchMedia('(prefers-reduced-motion: no-preference)');
-const tag = (name, text, cls = '') => {
-  const node = document.createElement(name);
-  if (text != null) node.textContent = text;
-  if (cls) node.className = cls;
-  return node;
-};
-const labels = {
-  owners: 'Code owners',
-  workflows: 'GitHub Actions',
-  instructions: 'Agent instructions',
-};
-const shortened = (group, value) =>
-  group === 'workflows' ? value.replace('.github/workflows/', '').replace(' @ ', ' · ') : value;
-
-function evidence(group, scope) {
-  if (group === 'owners') {
-    const line = scope.ownerRule;
-    return line
-      ? line.file + ':' + line.line + '   ' + line.pattern + '  ' + line.owners.join(' ')
-      : 'No owner rule matches.';
-  }
-  if (group === 'workflows') {
-    return scope.gates
-      .map((item) =>
-        [
-          item.file.split('/').at(-1),
-          item.event,
-          item.matches ? 'included' : 'excluded',
-          item.pattern ?? 'no matching path',
-        ].join('  ·  ')
-      )
-      .join('\n');
-  }
-  return scope.instructions.join('\n') || 'No applicable guide.';
-}
-
 function ruleTable(rules) {
   const node = byId('rule-files');
   node.replaceChildren();
@@ -67,40 +33,6 @@ function ruleTable(rules) {
     );
   }
   listing('Instruction files', rules.guides.map((g) => g.file).join('\n'));
-}
-
-function updateRow(group, move, section) {
-  const lost = move.lost[group],
-    added = move.gained[group];
-  const kept = move.after[group].filter((key) => !added.includes(key));
-  const isRelocated = group === 'instructions' && move.relocated.length > 0;
-  const state = lost.length ? 'lost' : isRelocated ? 'moved' : added.length ? 'added' : 'kept';
-  const summary = tag('summary');
-  const descriptions = tag('span', null, 'reading');
-  descriptions.append(tag('strong', labels[group]));
-  if (lost.length)
-    descriptions.append(
-      tag('span', 'Lost ' + lost.map((item) => shortened(group, item)).join(', '), 'loss')
-    );
-  if (added.length)
-    descriptions.append(
-      tag('span', 'Added ' + added.map((item) => shortened(group, item)).join(', '), 'added')
-    );
-  if (isRelocated)
-    descriptions.append(tag('span', 'Guide moved to ' + move.relocated[0].to, 'added'));
-  if (!lost.length && !added.length && !isRelocated)
-    descriptions.append(
-      tag('span', kept.map((item) => shortened(group, item)).join(' · ') || 'No matching rule')
-    );
-  const icon = tag('span', state === 'lost' ? '−' : '✓', 'verdict');
-  icon.setAttribute('aria-hidden', 'true');
-  summary.append(icon, descriptions);
-  const details = tag('div', null, 'evidence');
-  for (const side of ['before', 'after']) {
-    details.append(tag('div', side), tag('pre', evidence(group, move[side])));
-  }
-  section.dataset.state = state;
-  section.replaceChildren(summary, details);
 }
 
 const sections = Object.entries(labels).map(([group]) => {
@@ -173,7 +105,7 @@ function render(animate = false) {
   const edits = { owners: owners.value, paths: paths.value };
   const rules = sampleRules(fix.checked, edits);
   ruleTable(rules);
-  byId('lift-label').textContent = fix.checked ? 'Undo sample fix' : 'Try the fix';
+  byId('lift-label').textContent = fix.checked ? 'Undo sample fix' : 'Try the sample fix';
   byId('save-message').textContent = '';
   warning.textContent = '';
   save.disabled = true;
@@ -247,6 +179,10 @@ for (const sample of examples) {
   byId('samples').append(button);
 }
 byId('lift').addEventListener('click', () => {
+  if (!byId('project').hidden) {
+    byId('try').hidden = false;
+    byId('try').scrollIntoView({block:'start'});
+  }
   fix.checked = !fix.checked;
   render(true);
 });
@@ -259,15 +195,7 @@ byId('reset').addEventListener('click', () => {
 });
 save.addEventListener('click', () => {
   if (!currentReport) return;
-  const file = new Blob([format(currentReport, 'html')], { type: 'text/html;charset=utf-8' });
-  const href = URL.createObjectURL(file);
-  const link = document.createElement('a');
-  link.href = href;
-  link.download = 'movelint-review.html';
-  document.body.append(link);
-  link.click();
-  link.remove();
-  setTimeout(() => URL.revokeObjectURL(href), 30000);
+  download(format(currentReport, 'html'), 'text/html', 'movelint-review.html');
   byId('save-message').textContent =
     'The HTML report includes file paths and matching rules. Check it before sharing.';
 });
@@ -298,3 +226,5 @@ byId('copy').addEventListener('click', async () => {
 });
 resetRules();
 render();
+
+mount();

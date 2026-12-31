@@ -84,11 +84,16 @@ export function offline(report,summary) {
     report.moves.filter(m=>m.status===name).map(block).join('')+'</section>');
   const version=report.base?'<p>'+code(report.base.slice(0,12))+' → '+
     (report.mode==='preview'?'preview':report.head?code(report.head.slice(0,12)):'index')+'</p>':'';
+  const scope = report.mode === 'folder'
+    ? '<p>Working folder preview. Includes untracked files visible to the picker. Check for omitted hidden files and verify staged changes with Git.</p>' +
+      '<details><summary>Policies used for this preview</summary><h3>Before</h3>' + items(report.policies.before) +
+      '<h3>After</h3>' + items(report.policies.after) + '</details>'
+    : '';
   return '<!doctype html><html lang="en"><head><meta charset="utf-8">'+
     '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; base-uri \'none\'; form-action \'none\'">'+
     '<meta name="viewport" content="width=device-width,initial-scale=1">'+
     '<title>MoveLint — Rename review</title><style>'+style+'</style></head><body><main>'+
-    '<header><strong><svg viewBox="0 0 72 68" aria-hidden="true"><path d="M8 52V13l28 24 25-25m-19 0h19v19" fill="none" stroke="currentColor" stroke-width="8" stroke-linejoin="round"/><path d="M47 42h20v20H47z" fill="#edaa21" stroke="currentColor" stroke-width="3"/><circle cx="8" cy="53" r="7" fill="#edaa21" stroke="currentColor" stroke-width="3"/></svg>MoveLint</strong><h1>Rename review</h1><p>'+escape(summary)+'</p>'+version+
+    '<header><strong><svg viewBox="0 0 72 68" aria-hidden="true"><path d="M8 52V13l28 24 25-25m-19 0h19v19" fill="none" stroke="currentColor" stroke-width="8" stroke-linejoin="round"/><path d="M47 42h20v20H47z" fill="#edaa21" stroke="currentColor" stroke-width="3"/><circle cx="8" cy="53" r="7" fill="#edaa21" stroke="currentColor" stroke-width="3"/></svg>MoveLint</strong><h1>Rename review</h1><p>'+escape(summary)+'</p>'+version+scope+
     '<p>What would match a future edit to each file? The current pull request uses the base branch for code owners.</p>'+
     (index?'<nav aria-label="Results">'+index+'</nav>':'')+'</header>'+
     (alerts.length?'<aside><h2>Review these warnings</h2><ul>'+alerts.join('')+'</ul></aside>':'')+

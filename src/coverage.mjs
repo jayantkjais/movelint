@@ -105,6 +105,7 @@ const difference = (one, other) => {
 
 export function compare(before, after, files, options = {}) {
   const warnings = [...new Set([...before.warnings, ...after.warnings, ...(options.warnings ?? [])])];
+  let size = 0;
   const moves = files.map(({from, to, similarity = null}) => {
     const prior = before.at(from);
     const next = after.at(to);
@@ -134,7 +135,12 @@ export function compare(before, after, files, options = {}) {
     }
     const loss = groups.some(key => lost[key].length);
     const status = loss ? 'loss' : warnings.length || checks.length ? 'review' : 'ok';
-    return {from, to, similarity, status, lost, gained, changed, relocated, checks, before: prior, after: next};
+    const move = {from, to, similarity, status, lost, gained, changed, relocated, checks, before: prior, after: next};
+    if (options.maxReportCharacters) {
+      size += JSON.stringify(move).length;
+      if (size > options.maxReportCharacters) throw new Error('The report is too large for the browser. Choose a smaller folder or use the CLI.');
+    }
+    return move;
   });
   const counts = { moves: moves.length, loss: 0, review: 0, ok: 0 };
   for (const move of moves) counts[move.status]++;

@@ -1,12 +1,10 @@
 import { spawnSync } from 'node:child_process';
 import { checkPath } from './pattern.mjs';
-import { readWorkflow } from './workflows.mjs';
+import { compilePolicies } from './policies.mjs';
+import { policyPath, selectedPolicies } from './selection.mjs';
 import { compile, compare } from './coverage.mjs';
 
 const utf8 = new TextDecoder('utf-8', {fatal: true, ignoreBOM: true});
-const ownerFiles = ['.github/CODEOWNERS', 'CODEOWNERS', 'docs/CODEOWNERS'];
-const workflowFile = /^\.github\/workflows\/[^/]+\.ya?ml$/u;
-const guideFile = /(^|\/)AGENTS(?:\.override)?\.md$/u;
 const blobName = /^(?:[0-9a-f]{40}|[0-9a-f]{64})$/u;
 const cap = 32 * 1024 * 1024;
 
@@ -111,48 +109,17 @@ function readBlobs(cwd, ids) {
 
 function snapshot(cwd, entries, paths) {
   const warnings = [];
-  const chosen = ownerFiles.find(file => entries.has(file));
-  const relevant = new Set(['']);
-  for (const path of paths) {
-    let prefix = '';
-    for (const part of path.split('/').slice(0,-1)) {
-      prefix += part + '/';
-      relevant.add(prefix);
-    }
-  }
   const metadata = [];
-  for (const [file, {mode,id}] of entries) {
-    if (file !== chosen && !workflowFile.test(file) &&
-        !(guideFile.test(file) && relevant.has(file.slice(0,file.lastIndexOf('/')+1)))) continue;
+  for (const file of selectedPolicies(entries, paths)) {
+    const {mode, id} = entries.get(file);
     if (!/^100(644|755)$/u.test(mode)) {
-      warnings.push('Skipped a symlink or non-regular policy file: ' + checkPath(file));
+      warnings.push('Skipped a symlink or non-regular policy file: ' + file);
       continue;
     }
-    metadata.push({ file:checkPath(file), id });
+    metadata.push({file, id});
   }
-  const bodies = readBlobs(cwd,metadata.map(entry=>entry.id));
-  const input = {warnings, workflows: [], guides: []};
-  for (const {file,id} of metadata) {
-    const bytes = bodies.get(id);
-    try {
-      const content = decode(bytes).replace(/^\uFEFF/u,'');
-      if (content.includes('\0')) throw new Error('Policy is not text');
-      if (file === chosen) {
-        if (bytes.length >= 3_000_000) throw new Error('CODEOWNERS reaches the 3 MB limit');
-        input.codeowners = {file, text:content};
-      } else if (workflowFile.test(file)) {
-        const parsed = readWorkflow(file,content);
-        warnings.push(...parsed.warnings);
-        input.workflows.push(...parsed.rules);
-      } else {
-        input.guides.push({file, id, nonempty: Boolean(content.trim()), bytes: bytes.length});
-      }
-    } catch (error) {
-      // A bad policy should not invalidate comparisons for independent policies.
-      warnings.push(file + ' — ' + (error instanceof RangeError ? 'Policy too complex' : error.message));
-    }
-  }
-  return compile(input);
+  const bodies = readBlobs(cwd, metadata.map(entry => entry.id));
+  return compilePolicies(metadata.map(entry => ({...entry, bytes: bodies.get(entry.id)})), warnings);
 }
 
 export function inspectRepository(directory, options) {
@@ -196,7 +163,7 @@ export function inspectRepository(directory, options) {
     if (left.has(to) || [...left.keys()].some(p=>p.startsWith(to+'/') || to.startsWith(p+'/'))) {
       throw new Error('The destination conflicts with a tracked file or directory.');
     }
-    if (ownerFiles.includes(from) || ownerFiles.includes(to) || [from,to].some(p=>workflowFile.test(p) || guideFile.test(p))) {
+    if (policyPath(from) || policyPath(to)) {
       throw new Error('Stage a policy file move and use movelint staged to include the policy change.');
     }
   }

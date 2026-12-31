@@ -2,9 +2,11 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data:; font-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self'; worker-src blob:; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
-  <meta name="description" content="Preview a Git rename and see which CODEOWNERS rules, GitHub Actions path filters and AGENTS.md files stop applying. Compare staged changes or two commits locally.">
+  <meta name="description" content="Check a local file or folder move for lost CODEOWNERS, GitHub Actions path filters and AGENTS.md guides. Save a report without uploading your code.">
   <title>MoveLint — Check Git renames for lost CODEOWNERS, CI and AGENTS.md rules</title>
   <link rel="icon" href="mark.svg">
   <link rel="canonical" href="https://jayantkjais.github.io/movelint/">
@@ -12,11 +14,11 @@
   <script defer src="app.js"></script>
 </head>
 <body>
-<a href="#try" class="skip">Skip to the example</a>
+<a href="#choose" class="skip">Skip to the checker</a>
 <header>
   <nav aria-label="Main">
     <a class="brand" href="./"><img src="mark.svg" alt="" width="40" height="40">MoveLint</a>
-    <a href="#install">Run locally</a>
+    <a href="#install">CLI</a>
     <a class="source" href="https://github.com/jayantkjais/movelint">GitHub <span aria-hidden="true">↗</span></a>
   </nav>
 </header>
@@ -24,7 +26,17 @@
   <section class="intro" aria-labelledby="headline">
     <div>
       <h1 id="headline">Who reviews<br> a moved file?</h1>
-      <p>Try a Git rename. See which code owners, CI workflows and instructions still apply the next time someone edits the file.</p>
+      <p>Preview a file or folder move. See which owners and CI checks may change and which instructions still apply.</p>
+      <div class="start">
+        <button id="choose" class="primary" type="button" aria-describedby="privacy">
+          <svg viewBox="0 0 24 24" aria-hidden="true" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M3 17V5a1 1 0 0 1 1-1h6l2 3h7a1 1 0 0 1 1 1v3M3 19h16l3-9H6z"/></svg>
+          <span id="choose-name">Choose repository</span>
+        </button>
+        <input type="file" id="repository" webkitdirectory multiple hidden>
+        <a id="sample-link" href="#try">Try an example</a>
+      </div>
+      <p id="privacy">MoveLint reads paths and rules locally. Files stay in your browser.</p>
+      <p id="picker-note" role="status"></p>
     </div>
     <div class="interactive">
       <button type="button" class="diagram" id="lift" aria-controls="try" aria-describedby="lift-hint">
@@ -122,15 +134,95 @@
   <path stroke="currentColor" d="M5 226H615M382 235h160m-496 0h138" stroke-width="2"/>
   </g>
 </svg>
-        <span class="action"><span id="lift-label">Try the fix</span><span aria-hidden="true"> ↗</span></span>
+        <span class="action"><span id="lift-label">Try the sample fix</span><span aria-hidden="true"> ↗</span></span>
       </button>
       <span id="lift-hint" class="sr">Toggle the example policy fix and preview its effect on refund.ts.</span>
     </div>
   </section>
 
+  <section class="workspace" id="project" aria-labelledby="project-name" hidden>
+    <div class="inspector">
+      <div class="toolbar">
+        <h2 id="project-name" tabindex="-1"></h2>
+        <button type="button" id="forget" class="text-action">Clear folder</button>
+      </div>
+      <details id="inventory">
+        <summary id="inventory-header"></summary>
+        <div id="policy-files"></div>
+        <p id="excluded"></p>
+      </details>
+      <p id="scope-note">Select the repository root. Check that the picker included <code>.github</code> and all the rules you expect.</p>
+      <form id="move-form" autocomplete="off">
+        <label for="from">Source file or folder</label>
+        <div class="path-search">
+          <input id="from" type="text" role="combobox" aria-controls="matches" aria-autocomplete="list" aria-expanded="false" spellcheck="false" autocapitalize="off" autocomplete="off" maxlength="4097" placeholder="Search by name or path">
+          <ul id="matches" role="listbox" aria-label="Matching paths" hidden></ul>
+        </div>
+        <p id="found" class="sr" role="status"></p>
+        <label for="to">New path</label>
+        <input type="text" id="to" spellcheck="false" autocapitalize="off" autocomplete="off" maxlength="4097" placeholder="Enter a repository-relative path" aria-describedby="move-help">
+        <p id="move-help">Use forward slashes. Select a folder to check every file under it.</p>
+        <details id="compare">
+          <summary>Compare another destination</summary>
+          <label for="alternate">Alternative path</label>
+          <input type="text" id="alternate" spellcheck="false" autocapitalize="off" autocomplete="off" maxlength="4097" aria-describedby="compare-note" placeholder="Enter a second path">
+          <p id="compare-note">Check both paths against the same source. Close this section to return to one move.</p>
+        </details>
+        <div class="start">
+          <button type="submit" class="primary" id="review">Check move</button>
+          <button type="button" id="cancel" class="text-action" hidden>Cancel</button>
+        </div>
+        <p id="feedback" role="status"></p>
+      </form>
+    </div>
+    <div class="results" id="review-result" role="region" aria-labelledby="review-title" tabindex="-1">
+      <h2 id="review-title">What will change?</h2>
+      <div id="empty-review">
+        <p>MoveLint compares the next edit at each path against the rules in your working folder.</p>
+        <dl>
+          <dt>Reviewers</dt><dd>The last matching CODEOWNERS line decides who gets a request.</dd>
+          <dt>GitHub Actions</dt><dd>Path filters can skip a file even when its contents stay the same.</dd>
+          <dt>Agent instructions</dt><dd>A nested guide can travel with a folder or stop applying.</dd>
+        </dl>
+        <p>To compare staged policy edits or Git commits, <a href="#install">use the CLI</a>.</p>
+      </div>
+      <div id="assessment" hidden>
+        <div id="alternatives" role="group" aria-label="Compare destinations" hidden></div>
+        <p id="review-caption"></p>
+        <div id="issues"></div>
+        <div id="browse" hidden>
+          <label for="severity">Show</label>
+          <select id="severity" aria-controls="moves"></select>
+          <div id="moves" role="group" aria-label="Preview each file"></div>
+          <div id="pager" hidden>
+            <button type="button" class="text-action" id="prev">Previous</button>
+            <span id="page-range"></span>
+            <button type="button" class="text-action" id="next">Next</button>
+          </div>
+        </div>
+        <div id="file-report" tabindex="-1">
+          <div id="path-pair"></div>
+          <p id="review-checks"></p>
+          <div id="policy-results"></div>
+        </div>
+        <div id="downloads" role="group" aria-label="Save all results">
+          <button type="button" class="text-action" data-format="html">Save HTML</button>
+          <button type="button" class="text-action" data-format="json">JSON</button>
+          <button type="button" class="text-action" data-format="markdown">Markdown</button>
+        </div>
+        <p id="export-note">Reports include paths, owners and matching rules. Review them before sharing.</p>
+        <p id="saved" role="status"></p>
+      </div>
+    </div>
+    <details id="coverage-note">
+      <summary>What can the browser check?</summary>
+      <p>MoveLint reads filenames and the relevant CODEOWNERS, workflow and AGENTS files. It skips Git metadata and dependency folders named <code>node_modules</code>. It never runs project code. Browser pickers may omit hidden files or links.</p>
+      <p>Path filters are checked one file at a time. The working folder can include untracked or ignored files. The current pull request uses its base branch for review. GitHub permissions, settings and job conditions can change what happens.</p>
+    </details>
+  </section>
   <section class="workspace" id="try" aria-label="Interactive rename example">
     <div class="inspector">
-      <h2>Preview a rename</h2>
+      <h2>A sample rename</h2>
       <p class="pathline"><span>From</span><code id="original">services/payments/refund.ts</code></p>
       <div class="text-field">
         <label for="destination">To</label>
@@ -184,7 +276,7 @@
   </section>
   <section id="install" aria-labelledby="local">
     <div>
-      <h2 id="local">Check a real rename</h2>
+      <h2 id="local">Check staged changes</h2>
       <p>For Git and Node.js 22 or later. Point the last command at your repository to check staged renames. MoveLint reads the Git index locally.</p>
       <p><a href="https://github.com/jayantkjais/movelint/blob/main/docs/usage.md">Matching rules and limits ↗</a></p>
     </div>
@@ -199,7 +291,7 @@ node bin/movelint.mjs staged --repo ../your-repo --explain</pre>
   </section>
 </main>
 <footer>
-  <a href="movelint-demo.html" download>Download offline demo</a>
+  <a href="movelint-demo.html" download>Download offline app</a>
   <span>MoveLint by <a href="https://github.com/jayantkjais">Jayant Jaiswal</a></span>
   <a href="https://github.com/jayantkjais/movelint/issues">Report a mismatch ↗</a>
 </footer>

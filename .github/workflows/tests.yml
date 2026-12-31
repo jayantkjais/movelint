@@ -32,7 +32,7 @@ jobs:
       - run: npm run build
       - name: Browser interactions
         if: matrix.os == 'ubuntu-latest' && matrix.node == 24
-        run: node scripts/smoke.mjs
+        run: npm run test:web
       - name: Verify installation outside the checkout
         if: matrix.os == 'ubuntu-latest' && matrix.node == 22
         run: |
