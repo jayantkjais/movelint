@@ -1,14 +1,5 @@
 name: Publish the MoveLint browser app
 on:
-  push:
-    branches: [main]
-    paths:
-      - 'site/**'
-      - 'docs/brand/**'
-      - 'scripts/build.mjs'
-      - 'src/**'
-      - 'package*.json'
-      - '.github/workflows/pages.yml'
   workflow_dispatch:
 permissions:
   contents: read
