@@ -22,16 +22,19 @@
   </picture></a>
 </p>
 
-[Run the sample move](https://jayantkjais.github.io/movelint/). Moving `refund.ts` out of the payments service drops three rules. Select the crane to test a fix, then expand a row to see the exact patterns that changed.
+[Run the sample move](https://jayantkjais.github.io/movelint/). In the built-in example, the new path for `refund.ts` no longer matches the `@payments` ownership rule, the payments workflow or the service’s agent guide. Select the crane to try a fix, then expand a row to see the matching rules.
 
 ## Compare two destinations
 
-Moving `refund.ts` into a new package can cost you the booking team’s review. Would moving it into a billing folder inside the same service keep their coverage? Compare both paths in one check.
+The screenshot below shows a different repository, `ferry-booking`. Its CODEOWNERS file assigns `services/tickets/refund.ts` to `@booking`. Moving the file to `packages/refunds/` loses that owner, a workflow and a guide. Moving it to `services/tickets/billing/` keeps all three.
 
-1. [Open MoveLint](https://jayantkjais.github.io/movelint/) and choose the local repository root. Check that the policy list includes the hidden `.github` folder if you use it.
-2. Search for a file or a folder. Enter its proposed path relative to the root.
-3. Open **Compare another destination** to test an alternative. Select either result to see exactly which rules match. A folder review lists files with lost coverage first. On phones, **Edit paths** takes you back to the destination without losing the comparison.
-4. Download the selected report as HTML, JSON or Markdown. Use HTML or JSON for complete results on larger moves.
+**Try it with your own repository**
+
+1. [Open MoveLint](https://jayantkjais.github.io/movelint/), select **Choose repository** and pick the root folder. If you use `.github`, check that its policies appear in the list.
+2. Search for a file or folder. Enter the new path relative to the root. For a single file, include the filename.
+3. Open **Compare another destination**, enter the alternative and select **Compare paths**.
+4. Select either result to inspect the matching rules. Folder results list files with lost coverage first. On phones, **Edit paths** returns to the inputs without clearing the comparison.
+5. Download the selected report as HTML, JSON or Markdown. Use HTML or JSON for complete results on larger moves.
 
 <p align="center">
   <a href="https://jayantkjais.github.io/movelint/"><picture>
@@ -46,7 +49,7 @@ The browser indexes names and reads only selected policy files. It makes no edit
 
 ## Try a rename
 
-Move `refund.ts` into a new package. The code stays the same. On the next edit, GitHub would ask the platform team for review, the payments workflow would miss the file and the local agent guide would no longer apply.
+In the built-in payments example, `services/payments/refund.ts` moves to `packages/refunds/refund.ts`. The file contents stay the same. For the next edit, CODEOWNERS matches `@platform` instead of `@payments`.
 
 Download [movelint-demo.html](https://github.com/jayantkjais/movelint/releases/download/v0.2.1/movelint-demo.html) and open it in your browser. The example works offline and uses the same matching code as the command line.
 
@@ -65,7 +68,7 @@ npm ci --omit=dev --ignore-scripts
 node bin/movelint.mjs demo
 ```
 
-The sample deliberately exits with code 1.
+The sample deliberately exits with code 1 because it finds lost rules.
 
 ```text
 LOSS  services/payments/refund.ts → packages/refunds/refund.ts
