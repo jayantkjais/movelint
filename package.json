@@ -1,12 +1,12 @@
 {
   "name": "movelint",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Find CODEOWNERS, GitHub Actions path filters and AGENTS.md coverage lost in a Git rename.",
   "type": "module",
   "license": "MIT",
   "author": "Jayant Jaiswal",
   "repository": "github:jayantkjais/movelint",
-  "homepage": "https://github.com/jayantkjais/movelint#readme",
+  "homepage": "https://jayantkjais.github.io/movelint/",
   "bugs": "https://github.com/jayantkjais/movelint/issues",
   "engines": {
     "node": ">=22"

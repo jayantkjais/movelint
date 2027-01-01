@@ -2,11 +2,10 @@
   <a href="https://jayantkjais.github.io/movelint/"><img src="docs/brand/route.svg" alt="MoveLint" width="324"></a>
 </p>
 <p align="center">
-  <strong>Will the right team still review this file after you move it?</strong><br>
-  Follow CODEOWNERS, GitHub Actions path filters and AGENTS.md through a Git rename.
+  Preview a Git rename and see which CODEOWNERS reviewers, GitHub Actions checks and AGENTS.md guides would change.
 </p>
 <p align="center">
-  <a href="https://jayantkjais.github.io/movelint/">Open the checker</a> · <a href="https://github.com/jayantkjais/movelint/releases/download/v0.2.0/movelint-demo.html">Download offline</a> ·
+  <a href="https://jayantkjais.github.io/movelint/">Open the checker</a> · <a href="https://github.com/jayantkjais/movelint/releases/download/v0.2.1/movelint-demo.html">Download offline</a> ·
   <a href="#check-your-repository">CLI</a> ·
   <a href="#github-action">GitHub Action</a> ·
   <a href="docs/usage.md">Matching rules</a> ·
@@ -23,13 +22,15 @@
   </picture></a>
 </p>
 
+[Run the sample move](https://jayantkjais.github.io/movelint/). Moving `refund.ts` out of the payments service drops three rules. Select the crane to test a fix, then expand a row to see the exact patterns that changed.
+
 ## Compare two destinations
 
-Your team is splitting a service into packages. A new path can silently drop a reviewer, a test workflow or the instructions that govern the next edit. Compare candidate locations before moving a file or directory.
+Moving `refund.ts` into a new package can cost you the booking team’s review. Would moving it into a billing folder inside the same service keep their coverage? Compare both paths in one check.
 
 1. [Open MoveLint](https://jayantkjais.github.io/movelint/) and choose the local repository root. Check that the policy list includes the hidden `.github` folder if you use it.
 2. Search for a file or a folder. Enter its proposed path relative to the root.
-3. Open **Compare another destination** to test an alternative. Select either result to see exactly which rules match. A folder review lists files with lost coverage first.
+3. Open **Compare another destination** to test an alternative. Select either result to see exactly which rules match. A folder review lists files with lost coverage first. On phones, **Edit paths** takes you back to the destination without losing the comparison.
 4. Download the selected report as HTML, JSON or Markdown. Use HTML or JSON for complete results on larger moves.
 
 <p align="center">
@@ -47,7 +48,7 @@ The browser indexes names and reads only selected policy files. It makes no edit
 
 Move `refund.ts` into a new package. The code stays the same. On the next edit, GitHub would ask the platform team for review, the payments workflow would miss the file and the local agent guide would no longer apply.
 
-Open [movelint-demo.html](https://github.com/jayantkjais/movelint/releases/download/v0.2.0/movelint-demo.html) in your browser. The example works offline and uses the same matching code as the command line.
+Download [movelint-demo.html](https://github.com/jayantkjais/movelint/releases/download/v0.2.1/movelint-demo.html) and open it in your browser. The example works offline and uses the same matching code as the command line.
 
 1. Choose **Tests folder**. Open **GitHub Actions** to see which exclusion matches.
 2. Return to **New package**. Select the crane or turn on **Apply the sample fix**.
@@ -120,7 +121,7 @@ jobs:
           ref: ${{ github.event.pull_request.head.sha }}
           fetch-depth: 0
           persist-credentials: false
-      - uses: jayantkjais/movelint@v0.2.0
+      - uses: jayantkjais/movelint@v0.2.1
         with:
           base: ${{ github.event.pull_request.base.sha }}
           head: ${{ github.event.pull_request.head.sha }}

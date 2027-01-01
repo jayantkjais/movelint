@@ -65,8 +65,10 @@ export function results() {
     report = value;
     el('empty-review').hidden = true;
     el('assessment').hidden = false;
+    el('edit-paths').hidden = false;
     const first = report.moves[0];
     const count = Object.values(first.lost).flat().length;
+    el('review-title').dataset.state = value.status;
     el('review-title').textContent = moves === 1 && count
       ? count + (count === 1 ? ' rule lost' : ' rules lost')
       : loss ? loss + ' of ' + moves + ' lose coverage' : review ? 'Review the rules' : 'No loss found';
@@ -131,7 +133,9 @@ export function results() {
     report = null;
     list = [];
     el('assessment').hidden = true;
+    el('edit-paths').hidden = true;
     el('empty-review').hidden = false;
+    delete el('review-title').dataset.state;
     el('review-title').textContent = 'What will change?';
     for (const id of ['review-caption','alternatives','issues','moves','path-pair','policy-results','review-checks','saved','severity','page-range']) {
       el(id).replaceChildren();

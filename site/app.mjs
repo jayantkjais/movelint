@@ -86,6 +86,8 @@ function resetRules() {
 }
 
 function sizePathHint(text) {
+  byId('lamp-status').textContent = text;
+  figure.setAttribute('aria-pressed', String(fix.checked));
   const link = byId('jump');
   link.textContent = text + ' ↓';
   link.setAttribute('aria-label', text + '. Jump to results');
@@ -158,7 +160,7 @@ function render(animate = false) {
   warning.textContent = currentReport.warnings.join(' ');
   byId('explanation').textContent = incomplete
     ? 'Some sample rules could not be read. Check the warnings in the rule editor before relying on the result.'
-    : 'These rules apply to the next edit. For the current pull request, GitHub uses the base branch for code owners.';
+    : 'This preview covers the next edit. GitHub picks reviewers for the current pull request from its base branch.';
   for (const [group, section] of sections) {
     updateRow(group, move, section);
     figure
@@ -179,10 +181,8 @@ for (const sample of examples) {
   byId('samples').append(button);
 }
 byId('lift').addEventListener('click', () => {
-  if (!byId('project').hidden) {
-    byId('try').hidden = false;
-    byId('try').scrollIntoView({block:'start'});
-  }
+  // Leave the crane and the result in view, even with a real folder open.
+  byId('try').hidden = false;
   fix.checked = !fix.checked;
   render(true);
 });

@@ -23,6 +23,18 @@ try {
     await page.goto(new URL('../.pages/index.html', import.meta.url).href);
     const status = page.locator('#status');
     assert.equal(await status.textContent(), '3 rules lost');
+    const lift = page.locator('#lift');
+    assert.equal(await lift.getAttribute('aria-pressed'), 'false');
+    assert.equal(await page.locator('#lamp-status').innerText(), '3 rules lost');
+    // Wrapping opportunities in the terminal must not alter copied commands.
+    assert.equal(await page.locator('#command').textContent(), [
+      'git clone https://github.com/jayantkjais/movelint.git',
+      'cd movelint',
+      'npm ci --omit=dev --ignore-scripts',
+      'node bin/movelint.mjs staged --repo ../your-repo --explain',
+    ].join('\n'));
+    await page.locator('#sample-link').press('Enter');
+    assert.equal(await page.evaluate(() => document.activeElement.id), 'try');
     if (width === 320) await page.locator('label:has(#fix)').tap();
     else {
       await page.locator('#fix').focus();
@@ -53,6 +65,9 @@ try {
     await page.locator('#lift').press('Enter');
     assert.equal(await status.innerText(), 'No coverage lost');
     assert.equal(await page.locator('[data-kept]').count(), 3);
+    assert.equal(await lift.getAttribute('aria-pressed'), 'true');
+    assert.equal(await page.locator('#lamp-status').innerText(), 'No coverage lost');
+    assert.equal(await page.getByRole('button', { name: /Undo sample fix.*No coverage lost/ }).count(), 1);
     assert.equal(
       await page.locator('#lift').evaluate((el) => el.getAnimations({ subtree: true }).length),
       0

@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.1
+
+- Keep the sample result beside the crane so the effect of a rule change is visible on small screens.
+- Return to the destination field from a phone result without losing the selected folder or comparison.
+- Separate navigation, the interactive example, findings and footer in both themes. Bundle Public Sans for interface text and keep filenames in JetBrains Mono.
+- Restore keyboard focus after a rejected path and wrap setup commands without adding characters to the clipboard.
+
 ## 0.2.0
 
 - Open a local repository in a browser and preview a single file or an entire directory move.

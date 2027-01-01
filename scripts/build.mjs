@@ -33,7 +33,7 @@ await writeFile('.pages/.nojekyll', '');
 
 // A standalone copy opens from disk, also when Pages is unavailable.
 // Keep the browser entry point identical to the one used for the hosted demo.
-const fonts = ['geist', 'bricolage-grotesque', 'jetbrains-mono'];
+const fonts = ['public-sans', 'bricolage-grotesque', 'jetbrains-mono'];
 let css = await readFile('site/style.css', 'utf8');
 const parserLicence = await readFile('node_modules/yaml/LICENSE', 'utf8');
 const licences = [await readFile('LICENSE', 'utf8'), parserLicence];
@@ -70,7 +70,7 @@ const page = (await readFile('site/index.html', 'utf8'))
   )
   .replace('<link rel="stylesheet" href="style.css">', () => '<style>' + css + '</style>')
   .replace('<script defer src="app.js"></script>', '')
-  .replace('href="./"', 'href="#try"')
+  .replace('href="./"', 'href="#headline"')
   .replaceAll('"mark.svg"', '"' + logo + '"')
   .replace(
     '<a href="movelint-demo.html" download>Download offline app</a>',

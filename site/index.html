@@ -17,8 +17,15 @@
 <a href="#choose" class="skip">Skip to the checker</a>
 <header>
   <nav aria-label="Main">
-    <a class="brand" href="./"><img src="mark.svg" alt="" width="40" height="40">MoveLint</a>
-    <a href="#install">CLI</a>
+    <a class="brand" href="./" aria-label="MoveLint home">
+      <svg viewBox="0 0 72 68" aria-hidden="true" width="38" height="36">
+        <path d="M8 52V13l28 24 25-25m-19 0h19v19" fill="none" stroke="currentColor" stroke-width="8" stroke-linejoin="round"/>
+        <path d="M47 42h20v20H47z" fill="#f9bc3d"/>
+        <circle cx="8" cy="53" r="8" fill="#ffcb54"/>
+      </svg>
+      MoveLint
+    </a>
+    <a href="#install"><svg viewBox="0 0 20 20" aria-hidden="true" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m3 5 5 5-5 5m7 0h7"/></svg>CLI</a>
     <a class="source" href="https://github.com/jayantkjais/movelint">GitHub <span aria-hidden="true">↗</span></a>
   </nav>
 </header>
@@ -26,7 +33,7 @@
   <section class="intro" aria-labelledby="headline">
     <div>
       <h1 id="headline">Who reviews<br> a moved file?</h1>
-      <p>Preview a file or folder move. See which owners and CI checks may change and which instructions still apply.</p>
+      <p>Check which reviewers, CI jobs and agent instructions you’d lose before moving a file or folder.</p>
       <div class="start">
         <button id="choose" class="primary" type="button" aria-describedby="privacy">
           <svg viewBox="0 0 24 24" aria-hidden="true" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M3 17V5a1 1 0 0 1 1-1h6l2 3h7a1 1 0 0 1 1 1v3M3 19h16l3-9H6z"/></svg>
@@ -35,13 +42,12 @@
         <input type="file" id="repository" webkitdirectory multiple hidden>
         <a id="sample-link" href="#try">Try an example</a>
       </div>
-      <p id="privacy">MoveLint reads paths and rules locally. Files stay in your browser.</p>
+      <p id="privacy"><svg viewBox="0 0 20 20" aria-hidden="true" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="4" y="8" width="12" height="9" rx="2"/><path d="M6.5 8V6a3.5 3.5 0 0 1 7 0v2M10 11v3"/></svg>Files stay in this browser. Nothing gets moved.</p>
       <p id="picker-note" role="status"></p>
     </div>
     <div class="interactive">
-      <button type="button" class="diagram" id="lift" aria-controls="try" aria-describedby="lift-hint">
+      <button type="button" class="diagram" id="lift" aria-controls="try" aria-labelledby="sample-file lift-label lamp-status" aria-describedby="lift-hint" aria-pressed="false">
         <svg class="machine" viewBox="0 0 620 276" aria-hidden="true" fill="none" stroke-linejoin="round">
-  <title>A gantry carrying refund.ts from one filing cabinet to the other</title>
   <defs>
     <pattern id="hatching" width="9" height="7" patternUnits="userSpaceOnUse"><path stroke="#152c2e" stroke-width="1.2" d="M0 7l7-7m2 7 7-7M-9 7l7-7"/></pattern>
     <pattern id="hazard" width="20" height="14" patternUnits="userSpaceOnUse"><path fill="#263532" d="M-6 14 4 0h10L4 14zm20 0L24 0h10L24 14z"/></pattern>
@@ -126,7 +132,7 @@
       <path d="M242 137h136l-7 50H249z" fill="#ffc74c"/>
       <path d="M246 141h128" stroke="#ffe390" stroke-width="2"/>
       <path d="M248 181h124l-1 5H249z" fill="#d28d26" stroke="none"/>
-      <text x="310" y="167" font-size="16" font-weight="670" text-anchor="middle" font-family="Jet,monospace" stroke="none" fill="#1d2e2a">refund.ts</text>
+      <text id="sample-file" x="310" y="167" font-size="16" font-weight="670" text-anchor="middle" font-family="Jet,monospace" stroke="none" fill="#1d2e2a">refund.ts</text>
     </g>
   </g>
   <g transform="translate(0 30)">
@@ -134,9 +140,15 @@
   <path stroke="currentColor" d="M5 226H615M382 235h160m-496 0h138" stroke-width="2"/>
   </g>
 </svg>
-        <span class="action"><span id="lift-label">Try the sample fix</span><span aria-hidden="true"> ↗</span></span>
+        <span class="control-strip">
+          <span class="action">
+            <svg aria-hidden="true" viewBox="0 0 18 18" width="16" height="16" fill="currentColor"><path d="M4 2L16 9 4 16z"/></svg>
+            <span id="lift-label">Try the sample fix</span>
+          </span>
+          <span id="lamp-status"></span>
+        </span>
       </button>
-      <span id="lift-hint" class="sr">Toggle the example policy fix and preview its effect on refund.ts.</span>
+      <span id="lift-hint" class="sr">Toggle the sample rules for refund.ts. The lights show which rules still apply.</span>
     </div>
   </section>
 
@@ -176,7 +188,10 @@
       </form>
     </div>
     <div class="results" id="review-result" role="region" aria-labelledby="review-title" tabindex="-1">
-      <h2 id="review-title">What will change?</h2>
+      <div class="review-heading">
+        <h2 id="review-title" aria-live="polite" aria-atomic="true">What will change?</h2>
+        <button class="text-action" type="button" id="edit-paths" hidden>Edit paths <span aria-hidden="true">↑</span></button>
+      </div>
       <div id="empty-review">
         <p>MoveLint compares the next edit at each path against the rules in your working folder.</p>
         <dl>
@@ -220,15 +235,15 @@
       <p>Path filters are checked one file at a time. The working folder can include untracked or ignored files. The current pull request uses its base branch for review. GitHub permissions, settings and job conditions can change what happens.</p>
     </details>
   </section>
-  <section class="workspace" id="try" aria-label="Interactive rename example">
+  <section class="workspace" id="try" aria-label="Interactive rename example" tabindex="-1">
     <div class="inspector">
-      <h2>A sample rename</h2>
+      <h2>Move <code>refund.ts</code></h2>
       <p class="pathline"><span>From</span><code id="original">services/payments/refund.ts</code></p>
       <div class="text-field">
         <label for="destination">To</label>
         <textarea id="destination" rows="1" maxlength="240" autocomplete="off" spellcheck="false" autocapitalize="off" aria-describedby="hint">packages/refunds/refund.ts</textarea>
       </div>
-      <p id="hint">Edit the path or try a destination in this sample repository.</p>
+      <p id="hint">Edit the path or choose a sample destination.</p>
       <div id="samples" role="group" aria-label="Sample destinations"></div>
       <div class="repair">
         <label><input id="fix" type="checkbox" role="switch"><span>Apply the sample fix</span></label>
@@ -237,7 +252,7 @@
       <a href="#result" id="jump" aria-label="Jump to results">See results ↓</a>
     </div>
 
-    <div class="results" id="result" tabindex="-1">
+    <div class="results" id="result" role="region" aria-labelledby="status" tabindex="-1">
       <div class="toolbar">
         <h2 id="status" aria-live="polite" aria-atomic="true">Checking rules…</h2>
         <button type="button" id="save" disabled>Save report <span aria-hidden="true">↓</span></button>
@@ -282,18 +297,20 @@
     </div>
     <div class="shell">
       <div><span>Local terminal</span><button id="copy" type="button">Copy</button></div>
-      <pre id="command">git clone https://github.com/jayantkjais/movelint.git
+      <pre id="command">git clone https://github.com/<wbr>jayantkjais/movelint.git
 cd movelint
-npm ci --omit=dev --ignore-scripts
-node bin/movelint.mjs staged --repo ../your-repo --explain</pre>
+npm ci --omit=dev <span>--ignore-scripts</span>
+node bin/movelint.mjs staged <span>--repo</span> ../your-repo <span>--explain</span></pre>
       <span id="copy-message" role="status"></span>
     </div>
   </section>
 </main>
 <footer>
-  <a href="movelint-demo.html" download>Download offline app</a>
-  <span>MoveLint by <a href="https://github.com/jayantkjais">Jayant Jaiswal</a></span>
-  <a href="https://github.com/jayantkjais/movelint/issues">Report a mismatch ↗</a>
+  <div class="footer-links">
+    <span><strong>MoveLint</strong> by <a href="https://github.com/jayantkjais">Jayant Jaiswal</a></span>
+    <a href="movelint-demo.html" download>Download offline app</a>
+    <a href="https://github.com/jayantkjais/movelint/issues">Report a mismatch ↗</a>
+  </div>
 </footer>
 </body>
 </html>

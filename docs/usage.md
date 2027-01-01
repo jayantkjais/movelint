@@ -4,7 +4,7 @@ MoveLint asks what would match a **future edit to the renamed file** after the c
 
 ## Browser preview
 
-[Download the web app](https://github.com/jayantkjais/movelint/releases/download/v0.2.0/movelint-demo.html) and open `movelint-demo.html`. Choose the repository root in a browser with folder selection and Web Worker support. The operating system may call this step an upload. MoveLint keeps the files in this tab and makes no network request to check them. A page refresh or **Clear folder** discards the selection. Reopen the folder after editing it.
+[Download the web app](https://github.com/jayantkjais/movelint/releases/download/v0.2.1/movelint-demo.html) and open `movelint-demo.html`. Choose the repository root in a browser with folder selection and Web Worker support. The operating system may call this step an upload. MoveLint keeps the files in this tab and makes no network request to check them. A page refresh or **Clear folder** discards the selection. Reopen the folder after editing it.
 
 - Search for a path by name or enter the exact path. Use the arrow keys and Enter to accept a suggestion. A trailing slash identifies a directory. The destination is a new path, including the filename for a single file.
 - The preview simulates the move in memory. A directory carries its nested instruction files. Matching checks each file individually and preserves guides with identical bytes. Choose a fresh destination. Merging directories, moving a CODEOWNERS or workflow file, and independent policy changes need a staged CLI check.

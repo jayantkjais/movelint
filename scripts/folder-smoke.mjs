@@ -105,9 +105,18 @@ async function exercise(browser, width, height, scheme, offline) {
   assert.equal(await page.locator('#alternatives button').count(), 2);
   assert.match(await byId('policy-results').innerText(), /Lost @booking/);
   await capture(page, phone ? '#review-result' : '#project', 'preview-' + suffix);
+  assert.equal(await byId('review-title').getAttribute('data-state'), 'loss');
+  assert.equal(await byId('edit-paths').isVisible(), phone);
+  if (phone) {
+    await byId('edit-paths').tap();
+    assert.equal(await page.evaluate(() => document.activeElement.id), 'to');
+    assert.equal(await byId('to').inputValue(), 'packages/refunds/refund.ts');
+    assert.ok(await byId('assessment').isVisible());
+  }
 
   await page.locator('#alternatives button').last().click();
   assert.equal(await byId('review-title').innerText(), 'No loss found');
+  assert.equal(await byId('review-title').getAttribute('data-state'), 'ok');
   const safe = await readDownload(page,'json',scratch);
   assert.equal(JSON.parse(safe).moves[0].to, 'services/tickets/billing/refund.ts');
   assert.equal(JSON.parse(safe).status, 'ok');
@@ -143,6 +152,8 @@ async function exercise(browser, width, height, scheme, offline) {
   assert(!await byId('assessment').isVisible());
   await byId('review').click();
   assert.match(await byId('feedback').textContent(), /relative/);
+  assert.equal(await page.evaluate(() => document.activeElement.id), 'review');
+  assert.ok(!await byId('edit-paths').isVisible());
   await byId('to').fill('other');
   await page.evaluate(() => {
     document.getElementById('review').click();

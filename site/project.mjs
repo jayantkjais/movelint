@@ -112,9 +112,14 @@ export function mount() {
     }
   });
 
+  el('edit-paths').addEventListener('click', () => {
+    to.focus({preventScroll: true});
+    to.scrollIntoView({block: 'center'});
+  });
   el('sample-link').addEventListener('click', () => {
     sample.hidden = false;
     window.dispatchEvent(new Event('resize'));
+    sample.focus({preventScroll: true});
   });
   for (const input of [from, to, alternate]) input.addEventListener('input', invalidate);
   compare.addEventListener('toggle', () => {
@@ -129,6 +134,7 @@ export function mount() {
 
   function fail(message) {
     stop();
+    el('review').focus();
     feedback.className = 'loss';
     feedback.textContent = message;
   }
