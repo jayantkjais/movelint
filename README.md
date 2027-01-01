@@ -1,12 +1,12 @@
 <p align="center">
-  <a href="https://github.com/jayantkjais/movelint/releases/download/v0.2.0/movelint-demo.html"><img src="docs/brand/route.svg" alt="MoveLint" width="324"></a>
+  <a href="https://jayantkjais.github.io/movelint/"><img src="docs/brand/route.svg" alt="MoveLint" width="324"></a>
 </p>
 <p align="center">
   <strong>Will the right team still review this file after you move it?</strong><br>
   Follow CODEOWNERS, GitHub Actions path filters and AGENTS.md through a Git rename.
 </p>
 <p align="center">
-  <a href="https://github.com/jayantkjais/movelint/releases/download/v0.2.0/movelint-demo.html">Download the browser app</a> ·
+  <a href="https://jayantkjais.github.io/movelint/">Open the checker</a> · <a href="https://github.com/jayantkjais/movelint/releases/download/v0.2.0/movelint-demo.html">Download offline</a> ·
   <a href="#check-your-repository">CLI</a> ·
   <a href="#github-action">GitHub Action</a> ·
   <a href="docs/usage.md">Matching rules</a> ·
@@ -15,7 +15,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/jayantkjais/movelint/releases/download/v0.2.0/movelint-demo.html"><picture>
+  <a href="https://jayantkjais.github.io/movelint/"><picture>
     <source media="(max-width: 510px) and (prefers-color-scheme: dark)" srcset="docs/brand/example-phone-dark.png">
     <source media="(max-width: 510px)" srcset="docs/brand/example-phone-light.png">
     <source media="(prefers-color-scheme: dark)" srcset="docs/brand/example-dark.png">
@@ -27,13 +27,13 @@
 
 Your team is splitting a service into packages. A new path can silently drop a reviewer, a test workflow or the instructions that govern the next edit. Compare candidate locations before moving a file or directory.
 
-1. [Download the app](https://github.com/jayantkjais/movelint/releases/download/v0.2.0/movelint-demo.html), open it and choose the local repository root. Check that the policy list includes the hidden `.github` folder if you use it.
+1. [Open MoveLint](https://jayantkjais.github.io/movelint/) and choose the local repository root. Check that the policy list includes the hidden `.github` folder if you use it.
 2. Search for a file or a folder. Enter its proposed path relative to the root.
 3. Open **Compare another destination** to test an alternative. Select either result to see exactly which rules match. A folder review lists files with lost coverage first.
 4. Download the selected report as HTML, JSON or Markdown. Use HTML or JSON for complete results on larger moves.
 
 <p align="center">
-  <a href="https://github.com/jayantkjais/movelint/releases/download/v0.2.0/movelint-demo.html"><picture>
+  <a href="https://jayantkjais.github.io/movelint/"><picture>
     <source media="(max-width: 510px) and (prefers-color-scheme: dark)" srcset="docs/brand/preview-phone-dark.png">
     <source media="(max-width: 510px)" srcset="docs/brand/preview-phone-light.png">
     <source media="(prefers-color-scheme: dark)" srcset="docs/brand/preview-dark.png">
