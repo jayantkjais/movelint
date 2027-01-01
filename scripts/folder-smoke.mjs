@@ -51,7 +51,7 @@ async function capture(page, selector, name) {
 }
 
 async function layout(page) {
-  const width = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+  const width = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
   assert.equal(width, 0, 'unexpected horizontal scroll');
 }
 
