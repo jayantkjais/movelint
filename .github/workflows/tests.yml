@@ -30,15 +30,19 @@ jobs:
       - run: npm ci --ignore-scripts
       - run: npm test
       - run: npm run build
-      - name: Browser interactions
+      - name: Browser interactions (macOS Chrome)
+        if: matrix.os == 'macos-latest'
+        run: npm run test:web
+      - name: Browser interactions (Linux Chromium)
         if: matrix.os == 'ubuntu-latest' && matrix.node == 24
         env:
           LANG: C.UTF-8
           LC_ALL: C.UTF-8
           MOVELINT_CHROMIUM: 'pinned'
+          MOVELINT_HEADED: '1'
         run: |
-          node node_modules/playwright-core/cli.js install chromium --only-shell
-          npm run test:web
+          node node_modules/playwright-core/cli.js install chromium --no-shell
+          xvfb-run -a npm run test:web
       - name: Verify installation outside the checkout
         if: matrix.os == 'ubuntu-latest' && matrix.node == 22
         run: |

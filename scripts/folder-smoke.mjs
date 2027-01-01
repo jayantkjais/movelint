@@ -181,7 +181,7 @@ try {
   browser = await chromium.launch({
     channel:process.env.CHROME_BIN || process.env.MOVELINT_CHROMIUM === 'pinned' ? undefined : 'chrome',
     executablePath:process.env.CHROME_BIN || undefined,
-    headless:true,
+    headless: process.env.MOVELINT_HEADED !== '1',
   });
   const devices = screens ? [
     [1280,920,'light',false], [1280,920,'dark',true], [390,844,'light',false], [390,844,'dark',true],

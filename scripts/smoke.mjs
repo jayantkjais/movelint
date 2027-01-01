@@ -4,7 +4,7 @@ import { chromium } from 'playwright-core';
 const browser = await chromium.launch({
   channel: process.env.CHROME_BIN || process.env.MOVELINT_CHROMIUM === 'pinned' ? undefined : 'chrome',
   executablePath: process.env.CHROME_BIN || undefined,
-  headless: true,
+  headless: process.env.MOVELINT_HEADED !== '1',
 });
 try {
   for (const [width, height, colorScheme] of [
