@@ -79,7 +79,11 @@ async function exercise(browser, width, height, scheme, offline) {
   const byId = id => page.locator('#' + id);
   const choose = page.waitForEvent('filechooser');
   await byId('choose').press('Enter');
-  await (await choose).setFiles(root);
+  const picker = await choose;
+  assert.equal(await picker.element().getAttribute('id'), 'repository');
+  assert.equal(picker.isMultiple(), true);
+  console.log('Opening folder with', browser.version(), name, width);
+  await picker.setFiles(root);
   await byId('project').waitFor({state: 'visible'});
   assert.equal(await byId('project-name').innerText(), 'ferry-booking');
   assert.match(await byId('inventory-header').textContent(), /CODEOWNERS · 2 workflows · 2 guides/);
@@ -175,7 +179,7 @@ try {
     await writeFile(file,content);
   }
   browser = await chromium.launch({
-    channel:process.env.CHROME_BIN ? undefined : 'chrome',
+    channel:process.env.CHROME_BIN || process.env.MOVELINT_CHROMIUM === 'pinned' ? undefined : 'chrome',
     executablePath:process.env.CHROME_BIN || undefined,
     headless:true,
   });

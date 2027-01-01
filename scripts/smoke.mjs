@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { chromium } from 'playwright-core';
 
 const browser = await chromium.launch({
-  channel: process.env.CHROME_BIN ? undefined : 'chrome',
+  channel: process.env.CHROME_BIN || process.env.MOVELINT_CHROMIUM === 'pinned' ? undefined : 'chrome',
   executablePath: process.env.CHROME_BIN || undefined,
   headless: true,
 });

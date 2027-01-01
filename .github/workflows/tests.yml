@@ -32,7 +32,13 @@ jobs:
       - run: npm run build
       - name: Browser interactions
         if: matrix.os == 'ubuntu-latest' && matrix.node == 24
-        run: npm run test:web
+        env:
+          LANG: C.UTF-8
+          LC_ALL: C.UTF-8
+          MOVELINT_CHROMIUM: 'pinned'
+        run: |
+          node node_modules/playwright-core/cli.js install chromium --only-shell
+          npm run test:web
       - name: Verify installation outside the checkout
         if: matrix.os == 'ubuntu-latest' && matrix.node == 22
         run: |
