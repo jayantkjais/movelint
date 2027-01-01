@@ -6,7 +6,7 @@
   "license": "MIT",
   "author": "Jayant Jaiswal",
   "repository": "github:jayantkjais/movelint",
-  "homepage": "https://jayantkjais.github.io/movelint/",
+  "homepage": "https://github.com/jayantkjais/movelint#readme",
   "bugs": "https://github.com/jayantkjais/movelint/issues",
   "engines": {
     "node": ">=22"

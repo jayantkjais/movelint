@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { parseArgs } from 'node:util';
 import { inspectRepository } from './git.mjs';
 import { demo } from './demo.mjs';
@@ -19,7 +20,11 @@ export function main(args, write = console.log) {
     help:{type:'boolean',short:'h'}, version:{type:'boolean',short:'v'}
   }});
   if (values.help || !args.length) { write(usage); return 0; }
-  if (values.version) { write('0.1.0'); return 0; }
+  if (values.version) {
+    const manifest = new URL('../package.json', import.meta.url);
+    write(JSON.parse(readFileSync(manifest, 'utf8')).version);
+    return 0;
+  }
   const [mode, ...paths] = positionals;
   const modes = new Map([['preview',2],['diff',2],['staged',0],['demo',0]]);
   if (!modes.has(mode) || paths.length !== modes.get(mode)) throw new Error('Check command and argument count with movelint --help.');
